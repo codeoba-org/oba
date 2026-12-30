@@ -106,7 +106,7 @@ class DocsTest < Minitest::Test
       FileUtils.rm(Dir["#{app}/migrations/*_create_bookmarks.rb"])
       gems = "gem \"stripe\"\ngem \"anthropic\"\ngem \"websocket-driver\"\n"
       File.write("#{app}/Gemfile", gems, mode: "a")
-      system({ "BUNDLE_GEMFILE" => nil, "RUBYOPT" => nil }, "bundle", "install", chdir: app, out: File::NULL) || flunk("bundle install")
+      system({ "BUNDLE_GEMFILE" => nil, "BUNDLER_SETUP" => nil, "RUBYOPT" => nil }, "bundle", "install", chdir: app, out: File::NULL) || flunk("bundle install")
       settings = File.read("#{app}/app.rb").sub("Oba.app do", "require_relative \"lib/maintenance\"\n\nOba.app do\n  stripe plans: { pro: \"price_1\" }")
         .sub(/^ *use Oba::Middleware::RequestID\n/) { "#{it}    use Maintenance, message: \"Moving\"\n" }
       File.write("#{app}/app.rb", settings)
@@ -128,7 +128,7 @@ class DocsTest < Minitest::Test
   private
 
   def run!(folder, *args)
-    env = { "OBA_ENV" => nil, "DATABASE_URL" => nil, "REDIS_URL" => nil, "BUNDLE_GEMFILE" => nil, "RUBYOPT" => nil, "OBA_ROOT" => nil }
+    env = { "OBA_ENV" => nil, "DATABASE_URL" => nil, "REDIS_URL" => nil, "BUNDLE_GEMFILE" => nil, "BUNDLER_SETUP" => nil, "RUBYOPT" => nil, "OBA_ROOT" => nil }
     out, status = Open3.capture2e(env, RbConfig.ruby, EXE, *args, chdir: folder)
     assert status.success?, "oba #{args.join(" ")}\n#{out}"
     out

@@ -119,7 +119,8 @@ module Oba
       def database_name = @folder.tr("-", "_")
 
       def sh(*command, may_fail: false)
-        env = { "BUNDLE_GEMFILE" => nil, "RUBYOPT" => nil, "OBA_ROOT" => nil }
+        # `bundle exec oba new` must not make the new app look for its gems before they are installed.
+        env = { "BUNDLE_GEMFILE" => nil, "BUNDLER_SETUP" => nil, "RUBYOPT" => nil, "OBA_ROOT" => nil }
         out, status = Open3.capture2e(env, *command, chdir: @path)
         puts out if UI.verbose
         return if status.success? || may_fail
