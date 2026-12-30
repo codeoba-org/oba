@@ -1,0 +1,38 @@
+<div class="head"><h1>Overview</h1></div>
+<div class="wide counts">
+<table>
+  <thead><tr><th>Table</th><th class="number">Total</th><th class="number">New in the last 7 days</th></tr></thead>
+  <tbody>
+<% counts.each do |table, total, recent| %>
+    <tr><td><a href="<%= at %>/<%= table.name %>"><%= table.title %></a></td><td class="number"><%= total %></td><td class="number"><%= recent %></td></tr>
+<% end %>
+  </tbody>
+</table>
+</div>
+
+<h2>Jobs</h2>
+<p><%= waiting == 0 ? "None are waiting" : "#{waiting} waiting" %><%= failed.empty? ? ", and none have failed." : ". These have failed:" %></p>
+<% if failed.any? %>
+<div class="wide">
+<table>
+  <thead><tr><th>Job</th><th>Error</th><th>Failed</th><th></th></tr></thead>
+  <tbody>
+<% failed.each do |job| %>
+    <tr>
+      <td><%= job.job %></td>
+      <td><pre><%= job.error.to_s.lines.first %></pre></td>
+      <td class="time"><%= job.failed_at.strftime("%Y-%m-%d %H:%M") %></td>
+      <td><form method="post" action="<%= at %>/jobs/<%= job.id %>/retry"><button class="act">Run again</button></form></td>
+    </tr>
+<% end %>
+  </tbody>
+</table>
+</div>
+<% end %>
+
+<h2>Backups</h2>
+<% if backup %>
+<p>The newest one is <%= backup %>.</p>
+<% else %>
+<p>There are none yet. Turn on the daily backup in <code>app.rb</code>, or run <code>oba backup</code>.</p>
+<% end %>

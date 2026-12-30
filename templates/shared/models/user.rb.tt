@@ -1,0 +1,17 @@
+class User < ActiveRecord::Base
+  ROLES = %w[user admin]
+
+  has_many :notes
+
+  normalizes :email, with: ->(email) { email.strip.downcase }
+  validates :email, presence: true
+  validates :role, inclusion: { in: ROLES }
+
+  def verified? = verified_at.present?
+  def admin? = role == "admin"
+<% if api? -%>
+
+  # A login on one device. It ends after 90 days.
+  def new_token = Oba::Auth.create_api_token(self, name: "login", expires_at: Time.now + 90 * 24 * 60 * 60)
+<% end -%>
+end

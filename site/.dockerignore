@@ -1,0 +1,11 @@
+.env
+.env.*
+.git
+.oba
+.ruby-lsp
+data
+node_modules
+public/build
+ssr
+tmp
+vendor/bundle

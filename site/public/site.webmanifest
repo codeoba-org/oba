@@ -1,0 +1,12 @@
+{
+  "name": "oba",
+  "short_name": "oba",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#9c1f2e",
+  "theme_color": "#9c1f2e",
+  "icons": [
+    { "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/apple-touch-icon.png", "type": "image/png", "sizes": "180x180" }
+  ]
+}

@@ -1,0 +1,2 @@
+# GET /ask
+access :user

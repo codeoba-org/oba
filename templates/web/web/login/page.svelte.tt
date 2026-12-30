@@ -1,0 +1,62 @@
+<script lang="ts">
+  import { Form, <% if logins.include?(:password) %>Link, <% end %>Seo } from '$oba'
+</script>
+
+<Seo title="Log in" />
+
+<div class="narrow">
+  <h1>Log in</h1>
+<% if logins.include?(:password) -%>
+
+  <Form action="/login">
+    {#snippet children({ errors, processing })}
+      {#if errors.form}<p class="error" role="alert">{errors.form}</p>{/if}
+      <label>
+        Email
+        <input name="email" type="email" autocomplete="username" required />
+        {#if errors.email}<p class="error">{errors.email}</p>{/if}
+      </label>
+      <label>
+        Password
+        <input name="password" type="password" autocomplete="current-password" required />
+        {#if errors.password}<p class="error">{errors.password}</p>{/if}
+      </label>
+      <button disabled={processing}>Log in</button>
+    {/snippet}
+  </Form>
+  <p><Link href="/password/forgot">Forgot your password?</Link></p>
+<% end -%>
+<% if logins.include?(:magic_link) -%>
+
+  <h2><%= logins.include?(:password) ? "Or get a login link" : "Get a login link" %></h2>
+  <Form action="/login/magic">
+    {#snippet children({ errors, processing })}
+      {#if errors.form}<p class="error" role="alert">{errors.form}</p>{/if}
+      <label>
+        Email
+        <input name="email" type="email" autocomplete="email" required />
+        {#if errors.email}<p class="error">{errors.email}</p>{/if}
+      </label>
+      <button<% if logins.include?(:password) %> class="quiet"<% end %> disabled={processing}>Email me a link</button>
+    {/snippet}
+  </Form>
+<% end -%>
+<% if logins.include?(:google) -%>
+
+  <p class="google"><a class="button quiet" href="/login/google">Continue with Google</a></p>
+<% end -%>
+</div>
+
+<style>
+<% if logins.include?(:magic_link) -%>
+  h2 {
+    margin: 2rem 0 1rem;
+    font-size: 1.1rem;
+  }
+<% end -%>
+<% if logins.include?(:google) -%>
+  .google {
+    margin-top: 2rem;
+  }
+<% end -%>
+</style>

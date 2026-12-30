@@ -1,0 +1,9 @@
+<div class="head"><h1><%= Oba.site.name %> admin</h1></div>
+<% if error %>
+<p class="bad" role="alert"><%= error %></p>
+<% end %>
+<form method="post">
+  <label>Email <input name="email" type="email" value="<%= email %>" autocomplete="username" required></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="act main">Log in</button>
+</form>

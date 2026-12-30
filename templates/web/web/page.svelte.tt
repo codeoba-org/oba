@@ -1,0 +1,75 @@
+<script lang="ts">
+  import { <% if logins.any? %>Link, <% end %>Seo, <% if logins.any? %>getShared, <% end %>getSite } from '$oba'
+<% if logins.any? -%>
+
+  const user = $derived(getShared().user)
+<% end -%>
+</script>
+
+<Seo title={getSite().name} />
+
+<h1>{getSite().name}</h1>
+<p class="lead">{getSite().description}</p>
+<% if logins.any? -%>
+<p>
+  {#if user}
+    <Link href="/notes" class="button">Open your notes</Link>
+  {:else}
+    <Link href="/<%= logins.include?(:password) ? "signup" : "login" %>" class="button"><%= logins.include?(:password) ? "Create an account" : "Log in" %></Link>
+  {/if}
+</p>
+<% end -%>
+
+<!-- For you, not for your visitors. Delete everything below when you write your own page. -->
+<section>
+  <h2>Where to start</h2>
+  <dl>
+    <dt>This page</dt>
+    <dd>Change <code>web/page.svelte</code>, save, and look here again.</dd>
+<% if logins.any? -%>
+    <dt>An example to copy</dt>
+    <dd><code>web/notes</code> has a page, a form and a delete button. Its table is in <code>migrations</code>.</dd>
+    <dt>Admin panel</dt>
+    <dd>Run <code>oba admin you@example.com</code>, then open <a href="/admin">/admin</a>.</dd>
+<% end -%>
+    <dt>Debug page</dt>
+    <dd><a href="/_oba">/_oba</a> shows every request, query and email. It only exists on your computer.</dd>
+  </dl>
+</section>
+
+<style>
+  .lead {
+    font-size: 1.125rem;
+  }
+
+  section {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.75rem 1.5rem;
+    margin: 0;
+  }
+
+  dt {
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  @media (max-width: 36rem) {
+    dl {
+      display: block;
+    }
+
+    dd {
+      margin-bottom: 1rem;
+    }
+  }
+</style>

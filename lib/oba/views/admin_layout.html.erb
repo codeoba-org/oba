@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title><%= title %> · <%= Oba.site.name %> admin</title>
+<style>
+<%== Oba::View.style %>
+header nav { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+header .end { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-left: auto; }
+header [aria-current] { color: inherit; font-weight: 600; text-decoration: none; }
+header button { padding: 0; border: 0; border-radius: 2px; background: none; color: var(--accent); font-weight: inherit; text-decoration: underline; }
+main.alone { max-width: 400px; padding-top: 16vh; }
+
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.head h1 { margin: 0; }
+.note { margin: 0 0 20px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; }
+
+td { min-width: 80px; overflow-wrap: anywhere; }
+td:first-child { min-width: 180px; }
+th { white-space: nowrap; }
+th a { color: inherit; text-decoration: none; }
+th a:hover { text-decoration: underline; }
+th svg { width: 10px; height: 10px; margin-left: 5px; }
+.number { text-align: right; }
+.time { white-space: nowrap; }
+.counts { max-width: 640px; }
+.facts th { width: 180px; }
+
+label.tick { display: flex; align-items: center; gap: 8px; }
+input[type=checkbox] { width: 16px; height: 16px; margin: 0; }
+.act { display: inline-block; padding: 7px 14px; border: 1px solid var(--field); border-radius: 6px; background: none; color: inherit; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.act:hover { border-color: var(--fg); }
+.act.main { border-color: transparent; background: var(--fg); color: var(--bg); }
+.act.danger { border-color: var(--accent); color: var(--accent); }
+.search { display: flex; gap: 8px; max-width: 420px; margin-bottom: 16px; }
+.edit { max-width: 640px; }
+.pages { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+
+@media (max-width: 640px) {
+  header .end { width: 100%; margin: 0; }
+}
+</style>
+</head>
+<body>
+<% if tables %>
+<header>
+  <b><%= Oba.site.name %> admin</b>
+  <nav aria-label="Admin">
+    <a href="<%= at %>" <%== 'aria-current="page"' if here.nil? %>>Overview</a>
+<% tables.each do |t| %>
+    <a href="<%= at %>/<%= t.name %>" <%== 'aria-current="page"' if here == t.name %>><%= t.title %></a>
+<% end %>
+  </nav>
+  <div class="end">
+    <span class="soft"><%= me.email %></span>
+<% if website %>
+    <a href="/">Back to the site</a>
+<% end %>
+    <form method="post" action="<%= at %>/logout"><button>Log out</button></form>
+  </div>
+</header>
+<main>
+<% if message %>
+<p class="note" role="status"><%= message %></p>
+<% end %>
+<%== body %>
+</main>
+<% else %>
+<main class="alone">
+<%== body %>
+</main>
+<% end %>
+</body>
+</html>

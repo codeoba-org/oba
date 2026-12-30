@@ -1,0 +1,46 @@
+# Ruby and Node, because Node draws the <%= "pages and " unless api? %>emails.
+FROM ruby:3.4-slim AS base
+WORKDIR /app
+ENV OBA_ENV=production BUNDLE_DEPLOYMENT=1 BUNDLE_WITHOUT=development:test
+COPY --from=node:22-slim /usr/local/bin/node /usr/local/bin/node
+RUN apt-get update && apt-get install -y --no-install-recommends <%= database == "postgres" ? "libpq5 postgresql-client" : "sqlite3" %> && rm -rf /var/lib/apt/lists/*
+
+FROM base AS build
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential git libyaml-dev<%= " libpq-dev" if database == "postgres" %>
+COPY --from=node:22-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
+<% if oba_path -%>
+# oba is used from a folder on your computer. compose.yaml passes it in as "oba".
+COPY --from=oba . /oba
+ENV OBA_PATH=/oba
+<% end -%>
+COPY Gemfile Gemfile.lock ./
+<% if oba_path -%>
+# The lock file has the path on your computer, so this image makes its own.
+RUN rm Gemfile.lock && BUNDLE_DEPLOYMENT= BUNDLE_PATH=vendor/bundle bundle install && cp Gemfile.lock /
+<% else -%>
+RUN bundle install
+<% end -%>
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+<% if oba_path -%>
+RUN mv /Gemfile.lock Gemfile.lock
+<% end -%>
+RUN BUNDLE_PATH=vendor/bundle bundle exec oba build
+RUN rm -rf node_modules
+
+FROM base
+<% if oba_path -%>
+COPY --from=build /oba /oba
+ENV OBA_PATH=/oba BUNDLE_DEPLOYMENT=
+<% end -%>
+ENV BUNDLE_PATH=vendor/bundle
+RUN useradd --create-home app && mkdir data tmp && chown app:app data tmp
+COPY --from=build /app /app
+RUN chown app:app data
+USER app
+VOLUME /app/data
+EXPOSE 3000
+HEALTHCHECK CMD ruby -rnet/http -e "exit Net::HTTP.get_response(URI('http://127.0.0.1:3000/up')).is_a?(Net::HTTPSuccess)"
+CMD ["bundle", "exec", "oba", "start", "--migrate"]

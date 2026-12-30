@@ -1,0 +1,67 @@
+<p><a href="<%= at %>/<%= table.name %>">All <%= table.title.downcase %></a></p>
+<div class="head"><h1><%= title %></h1></div>
+<% facts = record.new_record? ? [] : table.show - table.edit %>
+<% if facts.any? || children.any? %>
+<table class="facts">
+<% facts.each do |column| %>
+  <tr><th scope="row"><%= words.(column) %></th><td><%== record[column].nil? ? '<span class="soft">Empty</span>' : value.(table, record, column) %></td></tr>
+<% end %>
+<% children.each do |child, column, count| %>
+  <tr><th scope="row"><%= child.title %></th><td><a href="<%= at %>/<%= child.name %>?<%= column %>=<%= record.id %>"><%= count %></a></td></tr>
+<% end %>
+</table>
+<% end %>
+
+<% if table.edit.any? %>
+<% unless record.new_record? %>
+<h2>Change</h2>
+<% end %>
+<form class="edit" method="post">
+<% if errors[:form] %>
+  <p class="bad" role="alert"><%= errors[:form] %></p>
+<% end %>
+<% table.edit.each do |column| %>
+<% type = table.model.columns_hash[column.to_s].type %>
+<% now = record[column] %>
+<% choices = table.choices(column) %>
+<% if type == :boolean %>
+  <label class="tick"><input type="checkbox" name="<%= column %>" value="1" <%= "checked" if now %>> <%= words.(column) %></label>
+<% else %>
+  <label><%= words.(column) %>
+<% if choices %>
+    <select name="<%= column %>">
+<% ([now] + choices).uniq.each do |choice| %>
+      <option <%= "selected" if choice == now %>><%= choice %></option>
+<% end %>
+    </select>
+<% elsif type == :text || now.to_s.length > 80 %>
+    <textarea name="<%= column %>" rows="6"><%= now %></textarea>
+<% elsif type == :datetime %>
+    <input name="<%= column %>" type="datetime-local" step="1" value="<%= now&.strftime("%Y-%m-%dT%H:%M:%S") %>">
+<% else %>
+    <input name="<%= column %>" type="<%= { integer: "number", date: "date" }.fetch(type, "text") %>" value="<%= now %>">
+<% end %>
+<% if errors[column] %>
+    <span class="bad" role="alert"><%= errors[column] %></span>
+<% end %>
+  </label>
+<% end %>
+<% end %>
+  <button class="act main"><%= record.new_record? ? "Create #{table.singular}" : "Save changes" %></button>
+</form>
+<% end %>
+
+<% unless record.new_record? %>
+<% if record.is_a?(::User) %>
+<h2>Logins</h2>
+<p>Ends every login and API token of this user<%= ", except the one you are using now" if myself %>.</p>
+<form method="post" action="<%= at %>/<%= table.name %>/<%= record.id %>/logout"><button class="act">Log out everywhere</button></form>
+<% end %>
+<% unless myself %>
+<h2>Delete</h2>
+<form method="post" action="<%= at %>/<%= table.name %>/<%= record.id %>/delete">
+  <label class="tick"><input type="checkbox" required> Yes, delete this for good</label>
+  <button class="act danger">Delete <%= table.singular %></button>
+</form>
+<% end %>
+<% end %>

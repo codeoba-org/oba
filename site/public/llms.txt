@@ -1,0 +1,34 @@
+# oba
+
+> A full stack framework for Ruby and Svelte. Ruby owns the URLs, the data and the rules, and Svelte draws the pages.
+
+The folder is the URL: web/notes/page.rb and page.svelte answer GET /notes, and web/notes/post.rb handles the form. Every route needs a login unless its file says `access :public`. Only the fields in `show` reach the browser, and only the fields in `input` reach the code. oba is not Rails, SvelteKit or inertia-rails, although it uses Active Record, Svelte 5 and the Inertia protocol.
+
+In an oba app, `oba add skills` writes skills for AI agents, and the docs are in the gem: `ls "$(bundle show oba)/docs"`.
+
+## Docs
+
+- [How oba works](https://oba.codeoba.org/docs/overview/markdown): the few ideas behind everything, and if oba is right for you
+- [Your first app](https://oba.codeoba.org/docs/start/markdown): build something small, step by step
+- [Commands](https://oba.codeoba.org/docs/commands/markdown): everything `oba` can do
+- [Suggestions in your editor](https://oba.codeoba.org/docs/editor/markdown): suggestions and explanations for oba's words
+- [Routes and access](https://oba.codeoba.org/docs/routes/markdown): how folders become URLs, and who can open them
+- [Pages](https://oba.codeoba.org/docs/pages/markdown): what a page shows, layouts, shared data, links
+- [Forms](https://oba.codeoba.org/docs/forms/markdown): input, errors, several forms on one page, uploads
+- [Login](https://oba.codeoba.org/docs/login/markdown): users, sessions, Google, API tokens
+- [Database](https://oba.codeoba.org/docs/database/markdown): models, migrations, pagination, cache
+- [Jobs and email](https://oba.codeoba.org/docs/jobs-and-email/markdown): background work, schedules, email
+- [Files](https://oba.codeoba.org/docs/files/markdown): storing uploads on disk, S3 or R2
+- [API and webhooks](https://oba.codeoba.org/docs/api/markdown): JSON for other programs, downloads
+- [Live updates](https://oba.codeoba.org/docs/live/markdown): server to browser, and WebSockets
+- [Payments](https://oba.codeoba.org/docs/payments/markdown): Stripe subscriptions and one-time payments
+- [AI](https://oba.codeoba.org/docs/ai/markdown): Claude and OpenAI, streaming, tools
+- [Languages](https://oba.codeoba.org/docs/languages/markdown): translations in Ruby and Svelte
+- [Search engines and link previews](https://oba.codeoba.org/docs/seo/markdown): titles, previews, sitemap, llms.txt
+- [Admin and backups](https://oba.codeoba.org/docs/admin-and-backups/markdown): the admin panel, copies and restores
+- [Testing and debugging](https://oba.codeoba.org/docs/testing/markdown): tests, `oba check`, the debug page
+- [When something goes wrong](https://oba.codeoba.org/docs/problems/markdown): errors, and what to do
+- [Settings](https://oba.codeoba.org/docs/settings/markdown): `app.rb`, middleware, environment variables
+- [Going online](https://oba.codeoba.org/docs/deploy/markdown): Docker, processes, launch list
+- [AI agents](https://oba.codeoba.org/docs/agents/markdown): skills for Claude Code, Codex and others
+- [oba architecture](https://oba.codeoba.org/docs/architecture/markdown): why oba is built this way

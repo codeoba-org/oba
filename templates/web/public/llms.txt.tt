@@ -1,0 +1,9 @@
+# <%= site_name %>
+
+> <%= description %>
+
+TODO: Describe the site for AI tools in a few sentences, then remove this line.
+
+## Pages
+
+- [Home](<%= "https://example.com" %>/): what <%= site_name %> does

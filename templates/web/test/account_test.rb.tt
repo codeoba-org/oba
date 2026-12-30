@@ -1,0 +1,23 @@
+require_relative "test_helper"
+
+class AccountTest < Oba::Test
+<% if logins.include?(:password) -%>
+  def test_changing_the_password
+    user = login create_user(password: "a long password")
+    post "/account/password", { password: "short" }
+    assert_invalid :password
+    post "/account/password", { password: "another password" }
+    assert_redirect "/account"
+    assert Oba::Auth.check(user.email, "another password")
+  end
+
+<% end -%>
+  def test_deleting_the_account
+    user = login create_user
+    user.notes.create!(text: "Buy milk")
+    delete "/account"
+    assert_redirect "/"
+    assert_nil User.find_by(id: user.id)
+    assert_equal 0, Note.count
+  end
+end

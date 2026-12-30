@@ -1,0 +1,11 @@
+{
+  "name": <%= site_name.to_json %>,
+  "short_name": <%= site_name.to_json %>,
+  "description": <%= description.to_json %>,
+  "start_url": "/",
+  "display": "standalone",
+  "icons": [
+    { "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/apple-touch-icon.png", "type": "image/png", "sizes": "180x180" }
+  ]
+}

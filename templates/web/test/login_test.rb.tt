@@ -1,0 +1,58 @@
+require_relative "test_helper"
+
+class LoginTest < Oba::Test
+<% if logins.include?(:password) -%>
+  def test_signup_and_verification
+    post "/signup", { email: "Ada@example.com", password: "a long password" }
+    assert_redirect "/notes"
+    run_jobs
+    assert_equal "ada@example.com", emails.last.to
+    get emails.last.props[:link]
+    assert_redirect "/verify"
+    assert User.find_by(email: "ada@example.com").verified?
+  end
+
+  def test_login_with_a_password
+    create_user(email: "ada@example.com", password: "a long password")
+    post "/login", { email: "ada@example.com", password: "wrong" }
+    assert_invalid :password
+    post "/login", { email: "ada@example.com", password: "a long password" }
+    assert_redirect "/notes"
+    get "/notes"
+    assert_status 200
+  end
+
+  def test_reset_password
+    user = create_user(email: "ada@example.com", password: "a long password")
+    post "/password/forgot", { email: "ada@example.com" }
+    run_jobs
+    link = emails.last.props[:link]
+    post link, { password: "another password" }
+    assert_redirect "/notes"
+    assert Oba::Auth.password?(user.reload, "another password")
+    post link, { password: "a third password" }
+    assert_redirect "/password/forgot"
+  end
+
+  def test_forgot_password_does_not_reveal_accounts
+    post "/password/forgot", { email: "nobody@example.com" }
+    assert_redirect "/login"
+    run_jobs
+    assert_empty emails
+  end
+<% end -%>
+<% if logins.include?(:magic_link) -%>
+
+  def test_login_with_a_link
+    post "/login/magic", { email: "ada@example.com" }
+    run_jobs
+    link = emails.last.props[:link]
+    get link
+    assert props[:works]
+    post link
+    assert_redirect "/notes"
+    post link
+    assert_redirect "/login"
+  end
+<% end -%>
+end

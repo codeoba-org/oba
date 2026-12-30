@@ -1,0 +1,44 @@
+services:
+  app:
+    build:
+      context: .
+<% if oba_path -%>
+      additional_contexts:
+        oba: <%= oba_path %>
+<% end -%>
+    restart: unless-stopped
+    stop_grace_period: 35s # jobs get 25 seconds to finish, and Docker alone would wait only 10
+    ports:
+      - "3000:3000"
+    env_file: .env.production
+<% if database == "postgres" -%>
+    environment:
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db/app
+    depends_on:
+      db:
+        condition: service_healthy
+<% end -%>
+    volumes:
+      # The database and files live here. Without this volume they are lost with the container.
+      - data:/app/data
+<% if database == "postgres" -%>
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+<% end -%>
+
+volumes:
+  data:
+<% if database == "postgres" -%>
+  postgres:
+<% end -%>

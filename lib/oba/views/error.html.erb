@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title><%= error.class %></title>
+<style>:root{color-scheme:light dark}body{margin:0;padding:32px 24px;font:15px/1.55 system-ui,sans-serif;background:light-dark(#fbfaf7,#191816);color:light-dark(#22211e,#eceae4)}main{max-width:900px;margin:auto}h1{font-size:22px;white-space:pre-wrap;overflow-wrap:anywhere}pre{font:13px/1.7 ui-monospace,Menlo,monospace;overflow-x:auto;padding:12px 0;border-block:1px solid light-dark(#e4e2dc,#33322f)}pre span{display:block;min-height:1.7em}.here{background:light-dark(#fbe3d9,#4a2718)}.soft{color:light-dark(#6b6860,#a09c92)}</style></head>
+<body><main>
+<p class="soft"><%= request.request_method %> <%= request.path_info %>, <%= error.class %></p>
+<h1><%= error.message %></h1>
+<% frames.first(4).each_with_index do |f, i| %><p><b><%= f[:file] %>:<%= f[:line] %></b></p>
+<% if i.zero? %><pre><% f[:code].each do |n, text| %><span class="<%= "here" if n == f[:line] %>"><%= n.to_s.rjust(4) %>  <%= text %></span><% end %></pre><% end %><% end %>
+<% if frames.empty? %><p class="soft">The error is not in your app's files.</p><pre><%= Array(error.backtrace).first(12).join("\n") %></pre><% end %>
+</main></body></html>

@@ -1,0 +1,19 @@
+<h1>API</h1>
+<% if routes.empty? %>
+<p>This app has no API routes yet. Add one with <code>oba add api example</code>.</p>
+<% else %>
+<p>Choose an address to call it.</p>
+<div class="wide">
+<table>
+  <tr><th>Method</th><th>Address</th><th>Who can use it</th><th>File</th></tr>
+<% routes.each do |route| %>
+  <tr>
+    <td><code><%= route.method %></code></td>
+    <td><a href="/_oba/api/call?<%= URI.encode_www_form(method: route.method, url: route.pattern) %>"><%= route.pattern %></a></td>
+    <td><%= Oba::Access.describe(route.access) %></td>
+    <td class="soft"><code><%= route.file %></code></td>
+  </tr>
+<% end %>
+</table>
+</div>
+<% end %>

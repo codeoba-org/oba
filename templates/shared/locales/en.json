@@ -1,0 +1,9 @@
+{
+  "en": {
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "text": "Text"
+    }
+  }
+}

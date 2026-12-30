@@ -1,0 +1,64 @@
+{
+  "tr": {
+    "oba": {
+      "errors": {
+        "required": "%{field} gerekli",
+        "invalid": "%{field} geçerli değil",
+        "number": "%{field} bir sayı olmalı",
+        "too_short": "%{field} en az %{count} karakter olmalı",
+        "too_long": "%{field} en fazla %{count} karakter olabilir",
+        "too_small": "%{field} en az %{count} olmalı",
+        "too_big": "%{field} en fazla %{count} olabilir",
+        "too_few": "%{field} en az %{count} öğe içermeli",
+        "too_many": "%{field} en fazla %{count} öğe içerebilir",
+        "not_in_list": "%{field} seçeneklerden biri değil",
+        "file_too_big": "%{field} %{size} boyutundan küçük olmalı",
+        "file_type": "%{field} için bu dosya türü kabul edilmiyor",
+        "too_many_attempts": "Çok fazla deneme yapıldı. %{wait} sonra tekrar deneyin."
+      },
+      "status": {
+        "400": "İstek anlaşılamadı.",
+        "401": "Lütfen önce giriş yapın.",
+        "403": "Bunu yapma izniniz yok.",
+        "404": "Bu sayfa yok.",
+        "405": "Bu işlem burada yapılamaz.",
+        "413": "Gönderilen veri çok büyük.",
+        "422": "Bazı değerler geçerli değil.",
+        "429": "Çok fazla istek gönderildi. Daha sonra tekrar deneyin.",
+        "500": "Bir şeyler ters gitti. Bize bildirildi.",
+        "503": "Yakında geri döneceğiz."
+      }
+    },
+    "errors": {
+      "format": "%{attribute} %{message}",
+      "messages": {
+        "model_invalid": "Kaydedilemedi: %{errors}",
+        "inclusion": "seçeneklerden biri değil",
+        "exclusion": "kullanılamaz",
+        "invalid": "geçerli değil",
+        "confirmation": "ile %{attribute} aynı değil",
+        "accepted": "kabul edilmeli",
+        "empty": "boş olamaz",
+        "blank": "boş olamaz",
+        "present": "boş olmalı",
+        "required": "gerekli",
+        "taken": "daha önce alınmış",
+        "too_long": "en fazla %{count} karakter olabilir",
+        "password_too_long": "çok uzun",
+        "too_short": "en az %{count} karakter olmalı",
+        "wrong_length": "%{count} karakter olmalı",
+        "not_a_number": "bir sayı olmalı",
+        "not_an_integer": "bir tam sayı olmalı",
+        "greater_than": "%{count} değerinden büyük olmalı",
+        "greater_than_or_equal_to": "en az %{count} olmalı",
+        "equal_to": "%{count} olmalı",
+        "less_than": "%{count} değerinden küçük olmalı",
+        "less_than_or_equal_to": "en fazla %{count} olabilir",
+        "other_than": "%{count} olamaz",
+        "in": "%{count} aralığında olmalı",
+        "odd": "tek sayı olmalı",
+        "even": "çift sayı olmalı"
+      }
+    }
+  }
+}

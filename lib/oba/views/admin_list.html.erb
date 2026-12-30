@@ -1,0 +1,57 @@
+<% link = ->(changes) { "?" + URI.encode_www_form({ q: text, sort: }.merge(filter, changes).reject { |_, v| v.to_s.empty? }) } %>
+<div class="head">
+  <h1><%= title %></h1>
+<% if table.edit.any? %>
+  <a class="act" href="<%= at %>/<%= table.name %>/new">New <%= table.singular %></a>
+<% end %>
+</div>
+<% if table.search.any? %>
+<form class="search">
+<% filter.each do |name, id| %>
+  <input type="hidden" name="<%= name %>" value="<%= id %>">
+<% end %>
+  <input name="q" type="search" value="<%= text %>" aria-label="Search" placeholder="Search <%= table.search.map { words.(it).downcase }.join(", ") %>">
+  <button class="act">Search</button>
+</form>
+<% end %>
+<% if owner %>
+<p>Only those of <%== value.(table, rows.first || table.model.new(filter), filter.keys.first) %>. <a href="<%= at %>/<%= table.name %>">Show all</a></p>
+<% end %>
+<% if rows.empty? %>
+<p class="soft"><%= text.empty? ? "There are no #{table.title.downcase} yet." : "Nothing matches “#{text}”." %></p>
+<% else %>
+<div class="wide">
+<table>
+  <thead><tr>
+<% table.show.each do |column| %>
+<% up, down = sort == column.to_s, sort == "-#{column}" %>
+    <th <%== %(aria-sort="#{up ? "ascending" : "descending"}") if up || down %>><a href="<%= link.({ sort: up ? "-#{column}" : column }) %>"><%= words.(column) %><% if up || down %><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="<%= up ? "M1 7l4-4 4 4" : "M1 3l4 4 4-4" %>"/></svg><% end %></a></th>
+<% end %>
+  </tr></thead>
+  <tbody>
+<% first = table.show.find { !table.parents.key?(it) } %>
+<% rows.each do |row| %>
+    <tr>
+<% table.show.each do |column| %>
+<% text_of = value.(table, row, column) %>
+<% if column == first %>
+      <td><a href="<%= at %>/<%= table.name %>/<%= row.id %>"><%== text_of.strip.empty? ? "Open" : text_of %></a></td>
+<% else %>
+      <td <%== 'class="time"' if row[column].is_a?(Time) %>><%== text_of %></td>
+<% end %>
+<% end %>
+    </tr>
+<% end %>
+  </tbody>
+</table>
+</div>
+<div class="pages soft">
+  <span><%= pages.total %> in total<%= ", page #{pages.current} of #{pages.last}" if pages.last > 1 %></span>
+<% if pages.current > 1 %>
+  <a href="<%= link.({ page: pages.current - 1 }) %>">Previous</a>
+<% end %>
+<% if pages.current < pages.last %>
+  <a href="<%= link.({ page: pages.current + 1 }) %>">Next</a>
+<% end %>
+</div>
+<% end %>

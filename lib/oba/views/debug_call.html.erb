@@ -1,0 +1,38 @@
+<p><a href="/_oba/api">All addresses</a></p>
+<h1><%= route.method %> <%= route.pattern %></h1>
+<form class="call" method="post" action="/_oba/api/call?<%= URI.encode_www_form(method: route.method, url: route.pattern) %>">
+<% if problem %>
+  <p class="bad" role="alert"><%= problem %></p>
+<% end %>
+<% if emails.any? %>
+  <label>Call as this user <span class="soft">Empty means without a login.</span>
+    <input name="as" list="emails" value="<%= form["as"] %>" autocomplete="off">
+  </label>
+  <datalist id="emails"><% emails.each do |email| %><option value="<%= email %>"></option><% end %></datalist>
+<% elsif route.access.keys != [:public] %>
+  <p>This address needs a login, and there are no users yet. Sign one up first.</p>
+<% end %>
+<% names.each do |name| %>
+  <label><%= name %> <input name="param_<%= name %>" value="<%= form["param_#{name}"] %>" autocomplete="off" required></label>
+<% end %>
+<% if route.method == "GET" %>
+  <label>Query <span class="soft">For example <code><%= route.handler.query.empty? ? "page=2" : route.handler.query.names.map { "#{it}=..." }.join("&") %></code></span>
+    <input name="query" value="<%= form["query"] %>" autocomplete="off">
+  </label>
+<% elsif body %>
+  <label>Body, as JSON
+    <textarea name="body" rows="<%= [form["body"].to_s.lines.size + 1, 4].max %>" spellcheck="false"><%= form["body"] %></textarea>
+  </label>
+<% if route.handler.input.files? %>
+  <p class="soft">This address takes a file, and this form can't send one. Use <code>curl -F</code> instead.</p>
+<% end %>
+<% end %>
+  <button>Send</button>
+</form>
+<% if result %>
+<h2 id="answer">Answer: <span class="<%= "bad" if result.status >= 400 %>"><%= result.status %> <%= Rack::Utils::HTTP_STATUS_CODES[result.status] %></span></h2>
+<p class="soft"><%= result.ms %> ms<% if result.request_id %>. <a href="/_oba/requests/<%= result.request_id %>">See its queries and emails</a><% end %></p>
+<pre class="answer"><%= result.body.empty? ? "(empty)" : result.body %></pre>
+<h2>The same call in a terminal</h2>
+<pre class="answer"><%= result.curl %></pre>
+<% end %>

@@ -1,0 +1,93 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte'
+  import { <% if logins.any? %>Form, <% end %>Link, getFlash, <% if logins.any? %>getShared, <% end %>getSite<% if logins.any? %>, getUrl<% end %> } from '$oba'
+
+  let { children }: { children: Snippet } = $props()
+
+<% if logins.any? -%>
+  const user = $derived(getShared().user)
+  const current = (path: string) => (getUrl().startsWith(path) ? 'page' : undefined)
+<% end -%>
+  const flash = $derived(getFlash())
+</script>
+
+<header>
+  <Link href="/" class="name">{getSite().name}</Link>
+<% if logins.any? -%>
+  <nav>
+    {#if user}
+      <Link href="/notes" aria-current={current('/notes')}>Notes</Link>
+      <Link href="/account" aria-current={current('/account')}>Account</Link>
+      {#if user.admin}<a href="/admin">Admin</a>{/if}
+      <Form action="/logout">
+        {#snippet children()}<button class="link">Log out</button>{/snippet}
+      </Form>
+    {:else}
+      <Link href="/login" aria-current={current('/login')}>Log in</Link>
+<% if logins.include?(:password) -%>
+      <Link href="/signup" aria-current={current('/signup')}>Sign up</Link>
+<% end -%>
+    {/if}
+  </nav>
+<% end -%>
+</header>
+
+<main>
+  <div role="status">
+    {#if flash.notice}<p class="flash">{flash.notice}</p>{/if}
+    {#if flash.alert}<p class="flash error">{flash.alert}</p>{/if}
+  </div>
+  {@render children()}
+</main>
+
+<style>
+  header,
+  main {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 1.25rem;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  header :global(.name) {
+    color: inherit;
+    font-weight: 650;
+    text-decoration: none;
+  }
+<% if logins.any? -%>
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+  }
+
+  nav :global(a) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  nav :global(a:hover),
+  nav :global([aria-current]) {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+<% end -%>
+
+  .flash {
+    margin: 0 0 1.5rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+  }
+</style>

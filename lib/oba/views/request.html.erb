@@ -1,0 +1,8 @@
+<h1><%= trace.method %> <%= trace.path %></h1>
+<p><%= trace.status %> in <%= trace.ms %> ms<% if trace.route %>, answered by <code><%= trace.route %></code><% end %></p>
+<% if trace.error %><h2 class="bad"><%= trace.error.class %></h2><pre><%= trace.error.message %></pre><% end %>
+<% if trace.ssr_error %><h2 class="bad">The server could not render this page</h2><pre><%= trace.ssr_error %></pre><% end %>
+<h2>SQL (<%= trace.queries.size %>)</h2>
+<% if trace.queries.empty? %><p class="soft">None.</p><% else %><div class="wide"><table><% trace.queries.each do |q| %><tr><td class="soft"><%= q[:ms] %> ms</td><td><pre><%= q[:sql] %></pre></td></tr><% end %></table></div><% end %>
+<% if trace.props %><h2>Props</h2><pre><%= ::JSON.pretty_generate(Oba::Trace.clean(trace.props)) %></pre><% end %>
+<% if trace.emails.any? %><h2>Emails</h2><ul><% trace.emails.each do |m| %><li><%= m[:to] %>: <%= m[:subject] %></li><% end %></ul><% end %>

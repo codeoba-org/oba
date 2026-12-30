@@ -1,0 +1,28 @@
+# RuboCop finds likely mistakes in Ruby files, in your editor and in `oba check`.
+# Its opinions about style are off. To turn one on, add for example:
+#
+#   Style/StringLiterals:
+#     Enabled: true
+#     EnforcedStyle: double_quotes
+
+AllCops:
+  TargetRubyVersion: 3.4
+  DisabledByDefault: true
+  NewCops: disable
+  SuggestExtensions: false
+  Exclude:
+    - "node_modules/**/*"
+    - "vendor/**/*"
+    - "tmp/**/*"
+    - ".oba/**/*"
+
+Lint:
+  Enabled: true
+
+# assert_equal 2, notes.count { it.old? }   is easy to read
+Lint/AmbiguousBlockAssociation:
+  Enabled: false
+
+# AI tools have an initialize without super
+Lint/MissingSuper:
+  Enabled: false

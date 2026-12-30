@@ -1,0 +1,14 @@
+# Data for every page. Read it in Svelte with getShared(). It runs on each page, so keep it fast.
+<% if logins.any? -%>
+show user: one(User, :email, verified: :boolean, admin: :boolean, optional: true)
+
+load do
+  { user: current_user }
+end
+<% else -%>
+# show year: :integer
+#
+# load do
+#   { year: Date.today.year }
+# end
+<% end -%>

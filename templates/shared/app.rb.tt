@@ -1,0 +1,51 @@
+require "oba"
+
+Oba.app do
+  describe name: <%= site_name.inspect %>, description: <%= description.inspect %>
+
+<% if logins.any? -%>
+  login <%= logins.map(&:inspect).join(", ") %>
+<% end -%>
+
+  # Your own settings, read from environment variables: `string :weather_key` reads WEATHER_KEY.
+  # Then use them as Oba.settings.weather_key.
+  # settings do
+  #   string :weather_key, required: true
+  # end
+
+  # The first one runs first.
+  middleware do
+    use Oba::Middleware::RequestID
+    use Oba::Middleware::SecureHeaders
+    use Oba::Middleware::Static
+    use Oba::Middleware::Log
+    use Oba::Middleware::Locale
+    use Oba::Middleware::Session
+    use Oba::Middleware::Errors
+    use Oba::Middleware::CrossOrigin
+    use Oba::Middleware::MaxBody, "1 MB"
+  end
+
+  # Behind nginx, Cloudflare or another proxy, name its addresses. Otherwise every visitor
+  # seems to come from the proxy.
+  # trust_proxies "127.0.0.1", "10.0.0.0/8"
+
+<% if api? -%>
+  # Websites on other domains that may call this API from the browser. Add it as the first line of `middleware`:
+  #   use Oba::Middleware::CORS, "https://app.example.com"
+<% else -%>
+  # Search engines may show this site. Only has an effect in production.
+  # search_engines true
+<% end -%>
+<% if logins.any? -%>
+
+  # The admin panel. Make yourself an admin with: oba admin you@example.com
+  admin at: "/admin" do
+    table User, show: [:email, :role, :created_at, :verified_at], edit: [:email, :role], search: [:email]
+    table Note, show: [:text, :user_id, :created_at], edit: [:text], search: [:text]
+  end
+<% end -%>
+
+  # A copy of the database every night. Set BACKUP_URL to a private bucket first.
+  # schedule "every day at 03:00 UTC", Oba::Backup::Daily
+end

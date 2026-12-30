@@ -1,0 +1,4 @@
+<h1><%= mail["subject"] %></h1>
+<p class="soft">From <%= mail["from"] %> to <%= mail["to"] %></p>
+<% if mail["html"] %><iframe src="/_oba/mail/<%= mail["id"] %>/html" title="Email"></iframe>
+<h2>Plain text</h2><% end %><pre><%= mail["text"] %></pre>

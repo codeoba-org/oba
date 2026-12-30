@@ -1,0 +1,137 @@
+/* Global styles: colors, type and code. Styles for one page belong in its page.svelte. */
+@import '@fontsource-variable/unbounded/wght.css';
+@import '@fontsource-variable/onest/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+:root {
+  color-scheme: light dark;
+
+  /* The dyes of an old kilim: madder red, undyed wool, indigo, weld yellow and walnut. */
+  --madder: #9c1f2e;
+  --madder-deep: #7f1524;
+  --madder-line: #c4606a;
+  --wool: #f3eee6;
+  --wool-soft: #f0cfcf;
+  --indigo: #1c2750;
+  --indigo-soft: #b9c2e4;
+  --weld: #f5bd45;
+  --walnut: #1b1315;
+  --walnut-2: #2a1e21;
+
+  --paper: light-dark(#ffffff, #161213);
+  --panel: light-dark(#f4f2f3, #211b1d);
+  --ink: light-dark(#1f1719, #eae4e5);
+  --soft: light-dark(#665b5e, #a89da0);
+  --line: light-dark(#e0dadc, #352c2f);
+  --accent: light-dark(#9c1f2e, #f08d95);
+
+  --display: 'Unbounded Variable', 'Arial Rounded MT Bold', sans-serif;
+  --body: 'Onest Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 1.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+::selection {
+  background: var(--weld);
+  color: var(--walnut);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Code is always on walnut, in the same dyes. The class names come from Rouge. */
+pre {
+  margin: 0;
+  overflow-x: auto;
+  color: #e9e0dc;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  tab-size: 2;
+  scrollbar-color: #5a474c transparent;
+}
+
+pre .c, pre .c1, pre .cm, pre .cs, pre .ch { color: #a8979b; }
+pre .k, pre .kd, pre .kn, pre .kc, pre .kr, pre .kp, pre .nt, pre .ow { color: #f59aa0; }
+pre .s, pre .s1, pre .s2, pre .sb, pre .se, pre .si, pre .sr, pre .sx, pre .dl { color: var(--weld); }
+pre .ss, pre .na, pre .nl { color: #a9b8f0; }
+pre .no, pre .nc, pre .nb, pre .mi, pre .mf, pre .m { color: #f3cf9b; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

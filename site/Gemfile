@@ -1,0 +1,12 @@
+source "https://rubygems.org"
+
+gem "oba", path: ENV.fetch("OBA_PATH", "..")
+gem "sqlite3"
+
+group :development do
+  gem "rubocop", "~> 1.87", require: false # finds mistakes, see .rubocop.yml
+end
+
+gem "kramdown", "~> 2.6"
+gem "kramdown-parser-gfm", "~> 1.1"
+gem "rouge", "~> 5.1"

@@ -1,0 +1,16 @@
+# <%= site_name %>
+
+<%= description %>
+
+```
+oba dev          # start, at http://localhost:3000
+oba test         # run the tests
+oba check        # find mistakes
+oba routes       # list every URL
+```
+
+<% if logins.any? -%>
+Make yourself an admin with `oba admin you@example.com`, then open http://localhost:3000/admin
+
+<% end -%>
+Settings are listed in `.env.example`. Before going online, run `oba check --launch`.

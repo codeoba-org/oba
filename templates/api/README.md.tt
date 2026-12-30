@@ -1,0 +1,37 @@
+# <%= site_name %>
+
+<%= description %>
+
+```
+oba dev          # start, at http://localhost:3000/api
+oba test         # run the tests
+oba check        # find mistakes
+oba routes       # list every URL
+```
+
+## Try it
+
+Open http://localhost:3000/_oba/api to call every address from the browser. Or use a terminal:
+
+```
+curl localhost:3000/api/signup -H "Content-Type: application/json" -d '{ "email": "ada@example.com", "password": "a long password" }'
+```
+
+The answer has a token. Send it with every other request:
+
+```
+curl localhost:3000/api/notes -H "Authorization: Bearer TOKEN" -H "Content-Type: application/json" -d '{ "text": "Buy milk" }'
+curl localhost:3000/api/notes -H "Authorization: Bearer TOKEN"
+```
+
+## Admin panel
+
+```
+oba admin you@example.com
+```
+
+This prints a password. Log in at http://localhost:3000/admin
+
+Emails are Svelte files in `mail/`. While `oba dev` runs, you see them at http://localhost:3000/_oba/mail
+
+Settings are listed in `.env.example`. Before going online, run `oba check --launch`.

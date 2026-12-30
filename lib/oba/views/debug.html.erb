@@ -1,0 +1,10 @@
+<h1>Recent requests</h1>
+<% if traces.empty? %><p class="soft">Nothing yet. Open a page of your app, then reload this one.</p><% else %>
+<div class="wide"><table>
+<tr><th>Time</th><th>Request</th><th>Status</th><th>Total</th><th>SQL</th><th>SSR</th></tr>
+<% traces.each do |t| %>
+<tr><td class="soft"><%= t.started_at.strftime("%H:%M:%S") %></td><td><%= t.method %> <a href="/_oba/requests/<%= t.id %>"><%= t.path %></a></td><td class="<%= "bad" if t.status.to_i >= 400 %>"><%= t.status %></td><td><%= t.ms %> ms</td><td><%= t.queries.size %></td><td><%= t.ssr_error ? "failed" : (t.ssr_ms ? "#{t.ssr_ms} ms" : "") %></td></tr>
+<% end %>
+</table></div><% end %>
+<h2>Before you go online</h2>
+<% if launch.empty? %><p>Everything is ready.</p><% else %><ul><% launch.each do |p| %><li><%= p.title %><% if p.where %> <code><%= p.where %></code><% end %> <span class="soft"><%= p.hint %></span></li><% end %></ul><% end %>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>oba debug</title>
+<style>
+<%== Oba::View.style %>
+iframe { width: 100%; height: 70vh; border: 1px solid var(--line); background: #fff; }
+.call { max-width: 640px; }
+.call textarea { font: 13px/1.55 ui-monospace, Menlo, monospace; }
+.answer { padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; }
+</style>
+</head>
+<body><header><b>oba debug</b><a href="/_oba">Requests</a><a href="/_oba/api">API</a><a href="/_oba/mail">Mail</a><a href="/">Back to the app</a></header><main><%== body %></main></body>
+</html>

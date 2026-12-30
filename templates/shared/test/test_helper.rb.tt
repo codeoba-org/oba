@@ -1,0 +1,7 @@
+ENV["OBA_ENV"] = "test"
+ENV["DATABASE_URL"] = ENV.fetch("TEST_DATABASE_URL", "<%= database == "postgres" ? "postgres://localhost/#{folder.tr("-", "_")}_test" : "sqlite::memory:" %>")
+require_relative "../app"
+require "oba/test"
+require "minitest/autorun"
+
+Oba::Database.migrate

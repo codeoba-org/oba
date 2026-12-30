@@ -1,0 +1,33 @@
+{
+  "en": {
+    "oba": {
+      "errors": {
+        "required": "%{field} is required",
+        "invalid": "%{field} is not valid",
+        "number": "%{field} must be a number",
+        "too_short": "%{field} must have at least %{count} characters",
+        "too_long": "%{field} must have at most %{count} characters",
+        "too_small": "%{field} must be at least %{count}",
+        "too_big": "%{field} must be at most %{count}",
+        "too_few": "%{field} needs at least %{count}",
+        "too_many": "%{field} can have at most %{count}",
+        "not_in_list": "%{field} is not one of the choices",
+        "file_too_big": "%{field} must be smaller than %{size}",
+        "file_type": "%{field} has a file type that is not allowed",
+        "too_many_attempts": "Too many attempts. Try again in %{wait}."
+      },
+      "status": {
+        "400": "The request could not be understood.",
+        "401": "Please log in first.",
+        "403": "You are not allowed to do this.",
+        "404": "This page does not exist.",
+        "405": "This is not possible here.",
+        "413": "That is too large.",
+        "422": "Some values are not valid.",
+        "429": "Too many requests. Try again later.",
+        "500": "Something went wrong. We have been told about it.",
+        "503": "We will be back soon."
+      }
+    }
+  }
+}

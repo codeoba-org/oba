@@ -1,0 +1,2 @@
+# GET /signup
+access :guest
