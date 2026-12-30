@@ -1,0 +1,22 @@
+# For Coolify: base directory /site, compose file /compose.coolify.yaml.
+# Coolify's proxy does HTTPS and reaches port 3000 itself, so no port is opened on the server.
+services:
+  app:
+    build:
+      context: .
+      additional_contexts:
+        oba: ..
+    restart: unless-stopped
+    stop_grace_period: 35s
+    expose:
+      - "3000"
+    environment:
+      SITE_URL: ${SITE_URL:-https://oba.codeoba.org}
+      SECRET_KEY: ${SECRET_KEY:?}
+      DATABASE_URL: sqlite://data/app.db
+    volumes:
+      # The database lives here. Without this volume it is lost with the container.
+      - data:/app/data
+
+volumes:
+  data:
