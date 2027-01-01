@@ -24,6 +24,7 @@ ls "$(bundle show oba)/docs"
 | JSON for other programs, webhooks, downloads | `api.md` |
 | SSE and WebSockets | `live.md` |
 | Stripe, Claude and OpenAI | `payments.md`, `ai.md` |
+| tools for other AI programs (MCP) | `mcp.md` |
 | files, translations, search engines, admin | `files.md`, `languages.md`, `seo.md`, `admin-and-backups.md` |
 | test helpers | `testing.md` |
 | `app.rb` and environment variables | `settings.md` |

@@ -38,6 +38,8 @@ class EditorTest < Minitest::Test
     assert_includes suggest("web/notes/post.rb", "a|\n"), "input"
     assert_includes suggest("api/notes/get.rb", "a|\n"), "status"
     assert_includes suggest("web/notes/live/get.rb", "kind :live\nl|\n"), "listen"
+    assert_includes suggest("api/mcp/post.rb", "kind :mcp\nt|\n"), "tools"
+    assert_includes suggest("api/mcp/post.rb", "kind :mcp\ntools do\n  c|\nend\n"), "current_user"
     assert_includes suggest("app.rb", "Oba.app do\n  d|\nend\n"), "describe"
     assert_equal ["table"], suggest("app.rb", "Oba.app do\n  admin at: \"/admin\" do\n    t|\n  end\nend\n")
     assert_includes suggest("test/notes_test.rb", "class A < Oba::Test\n  def test_a\n    a|\n  end\nend\n"), "assert_redirect"
@@ -91,7 +93,7 @@ class EditorTest < Minitest::Test
   def test_the_words_exist
     words = RubyLsp::Oba::Words
     on_class = { Page => %i[ROUTE SHOW LOAD PAGE], Action => %i[ROUTE INPUT RUN], JSON => %i[ROUTE INPUT SHOW RUN STATUS], Endpoint => %i[INPUT RUN],
-      LiveStream => %i[LISTEN], WebSocket => %i[LISTEN RECEIVE], Stripe::Webhook => %i[STRIPE], Shared => %i[SHOW LOAD], Job => %i[JOB], AI::Tool => %i[TOOL INPUT] }
+      LiveStream => %i[LISTEN], WebSocket => %i[LISTEN RECEIVE], Oba::MCP => %i[MCP], Stripe::Webhook => %i[STRIPE], Shared => %i[SHOW LOAD], Job => %i[JOB], AI::Tool => %i[TOOL INPUT] }
     in_code = { Page => %i[HELPERS VISITOR REQUEST REDIRECT], Action => %i[SENT REDIRECT], JSON => %i[SENT], Endpoint => %i[ENDPOINT SENT], WebSocket => %i[SOCKET],
       Shared => %i[HELPERS VISITOR], Job => %i[HELPERS], App => %i[APP], Admin => %i[ADMIN], Fields => %i[FIELDS], Oba::Test => %i[TEST] }
     on_class.each { |klass, lists| lists.flat_map { words.const_get(it).keys }.each { |word| assert klass.respond_to?(word, true), "#{klass}: #{word}" } }

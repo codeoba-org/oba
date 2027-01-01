@@ -25,7 +25,7 @@ module Oba
 
       segments = split(request.path_info)
       return redirect_without_slash(request) if segments && request.path_info.length > 1 && request.path_info.end_with?("/")
-      builtin = SEO.answer(self, request) || Storage.answer(request)
+      builtin = SEO.answer(self, request) || Storage.answer(request) || (OAuth.answer(self, request) if oauth?)
       return builtin if builtin
 
       found, params = segments && find(segments)
@@ -42,6 +42,9 @@ module Oba
     # What a URL would open, used by the tests and the sitemap.
     def match(path) = (segments = split(path)) && find(segments)&.first
 
+    # Whether programs can log in to one of the MCP servers.
+    def oauth? = @oauth ||= @routes.any? { it.handler.oauth? }
+
     # Finds mistakes that can be seen without running a handler.
     def check!
       @routes.each do |route|
@@ -55,6 +58,8 @@ module Oba
             "#{route.method} #{route.pattern}", hint: "Add `access :public` to the file, or create models/user.rb.")
         end
       end
+      taken = oauth? && @routes.find { it.pattern.start_with?("/oauth/", "/api/oauth/") }
+      raise SetupError.new("Two things answer the same URL", "#{taken.pattern}\n#{taken.file}", hint: "oba uses /oauth for programs that log in. Rename the folder.") if taken
       @app.mounts.each_key do |path|
         clash = @routes.find { it.pattern == path || it.pattern.start_with?("#{path}/") }
         raise SetupError.new("Two things answer the same URL", "#{path} is mounted in app.rb\n#{clash.file}", hint: "Move one of them.") if clash

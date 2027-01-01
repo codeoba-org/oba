@@ -18,6 +18,7 @@ class DebugTest < Oba::Test
     page = ask("/_oba/api")
     assert_includes page, "/api/notes"
     refute_includes page, ">/notes<", "only the API"
+    refute_includes page, "/api/mcp", "a form can't speak MCP"
   end
 
   def test_it_calls_as_a_user_and_leaves_no_token

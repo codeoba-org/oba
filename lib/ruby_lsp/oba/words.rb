@@ -44,13 +44,14 @@ module RubyLsp
           end
           ```
         TEXT
-        kind: ["kind :${1|stream,raw,live,socket,stripe_webhook|}", <<~TEXT]
+        kind: ["kind :${1|stream,raw,live,socket,mcp,stripe_webhook|}", <<~TEXT]
           A route that isn't a usual page, form or JSON answer.
 
           - `:stream` sends an answer piece by piece
           - `:raw` gives full control, for webhooks and downloads
           - `:live` sends updates to the browser
           - `:socket` is a WebSocket
+          - `:mcp` offers tools to programs such as Claude Code
           - `:stripe_webhook` receives Stripe's messages
         TEXT
       }.freeze
@@ -90,6 +91,11 @@ module RubyLsp
       STATUS = { status: ["status ${1:201}", "The status of a successful answer. Without it, 200."] }.freeze
       LISTEN = { listen: ["listen { \"${1:notes}:\#{current_user.id}\" }", "The channel to listen to, or a list of channels. Send to it with `Oba::Live.publish`."] }.freeze
       RECEIVE = { receive: ["receive do |data|\n  $0\nend", "Runs for every message from the browser."] }.freeze
+      MCP = {
+        about: ["about \"$1\"", "Tells the AI what this server is for."],
+        oauth: ["oauth true", "Lets people connect a program by logging in with the browser. Needs the tables from `oba add mcp`."],
+        tools: ["tools do\n  [${1:AddNote}.new(current_user)]\nend", "The tools from `ai/` that this server offers, as a list."]
+      }.freeze
       STRIPE = {
         paid: ["paid do |user, checkout|\n  $0\nend", "A one-time payment arrived. Runs in a transaction, once per payment."],
         problem: ["problem do |user, event|\n  $0\nend", "A refund, a dispute or a fraud warning."]
@@ -212,6 +218,7 @@ module RubyLsp
         use_api_token: ["use_api_token ${1:create_user}", "Sends an API token of this user with the next requests."],
         use_token: ["use_token ${1:token}", "Sends this API token with the next requests."],
         ai_answers: ["ai_answers \"$1\"", "The next answers of the AI. Tests never call a real one."],
+        call_tool: ["call_tool(\"/api/${1:mcp}\", \"${2:add_note}\", ${3:text}: \"$4\")", "Calls a tool of an MCP server, and returns the text that the AI gets."],
         response: ["response", "The last answer: `status`, `body` and headers."],
         json: ["json", "The last answer as a hash: `json[:notes]`"],
         props: ["props", "What the Svelte page received: `props[:notes]`"],
@@ -240,7 +247,7 @@ module RubyLsp
       # Names with a colon, such as `access :user`. The key is the word, or the word and its option.
       SYMBOLS = {
         "access" => %w[public user guest verified recent],
-        "kind" => %w[stream raw live socket stripe_webhook],
+        "kind" => %w[stream raw live socket mcp stripe_webhook],
         "login" => %w[password magic_link google],
         "limit by" => %w[ip user],
         "list of" => TYPES

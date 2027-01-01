@@ -92,19 +92,9 @@ module Oba
 
       def results(calls) = AI.provider(@provider).results(calls.map { |call| [call, *run(call)] })
 
-      # Returns the text for the model, and whether the tool failed. The input is checked like a form,
-      # because a visitor's text can influence what the model asks for.
       def run(call)
         tool = @tools[call.name] or return ["There is no tool with this name.", true]
-        input, errors = tool.class.input.parse(call.input.transform_keys(&:to_s))
-        return ["The input is wrong: #{::JSON.generate(errors)}", true] if errors.any?
-        result = tool.dup.run(input)
-        [result.is_a?(String) ? result : ::JSON.generate(result), false]
-      rescue HTTPError, ActiveRecord::RecordNotFound
-        ["Not found or not allowed.", true]
-      rescue StandardError => e
-        Oba.log.exception(e)
-        ["The tool did not work.", true]
+        tool.use(call.input)
       end
 
       def read(text, output)
@@ -117,7 +107,7 @@ module Oba
       end
     end
 
-    # Something the model may use, in the folder ai/.
+    # Something the model may use, in the folder ai/. An MCP server offers the same tools to other programs.
     #   class SearchNotes < Oba::AI::Tool
     #     about "Finds notes of the current user by text"
     #     input { string :text, max: 100 }
@@ -136,6 +126,22 @@ module Oba
       def run(input)
         @input = input
         call
+      end
+
+      # Returns the text for the model, and whether the tool failed. The input is checked like a form,
+      # because a visitor's text can influence what the model asks for.
+      def use(values)
+        input, errors = self.class.input.parse(values.transform_keys(&:to_s))
+        return ["The input is wrong: #{::JSON.generate(errors)}", true] if errors.any?
+        result = dup.run(input)
+        [result.is_a?(String) ? result : ::JSON.generate(result), false]
+      rescue ActiveRecord::RecordInvalid => e # a rule in the model, which the AI can follow in its next try
+        ["Not saved: #{e.record.errors.full_messages.join(", ")}", true]
+      rescue HTTPError, ActiveRecord::RecordNotFound
+        ["Not found or not allowed.", true]
+      rescue StandardError => e
+        Oba.log.exception(e)
+        ["The tool did not work.", true]
       end
 
       private

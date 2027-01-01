@@ -1,0 +1,9 @@
+<h1><%= title %></h1>
+<% if error %>
+<p class="bad" role="alert"><%= error %></p>
+<% end %>
+<form method="post">
+  <label><%= t.call("email") %> <input name="email" type="email" value="<%= email %>" autocomplete="username" required></label>
+  <label><%= t.call("password") %> <input name="password" type="password" autocomplete="current-password" required></label>
+  <button><%= t.call("login") %></button>
+</form>

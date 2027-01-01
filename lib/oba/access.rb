@@ -56,7 +56,7 @@ module Oba
       private
 
       def ask_for_login(handler)
-        raise HTTPError.new(401, headers: { "www-authenticate" => "Bearer" }) if handler.request.api?
+        raise HTTPError.new(401, headers: { "www-authenticate" => handler.send(:challenge) }) if handler.request.api?
         handler.send(:remember_page)
         handler.send(:redirect, Oba.app!.login_path)
       end

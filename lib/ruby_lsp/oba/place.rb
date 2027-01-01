@@ -11,7 +11,7 @@ module RubyLsp
       Suggestion = Struct.new(:label, :insert, :about, :replace) # `replace` is the symbol to write over
 
       FIELD_BLOCKS = %i[input params query settings object list].freeze
-      CODE_BLOCKS = %i[run load listen receive paid problem].freeze
+      CODE_BLOCKS = %i[run load listen receive tools paid problem].freeze
       FORMS = %w[post put patch delete].freeze
 
       # `file` is the path in the app, such as "web/notes/page.rb". `offset` counts bytes.
@@ -49,7 +49,7 @@ module RubyLsp
         when %r{\A(web|api)/(?:.*/)?(\w+)\.rb\z}
           side, name = $1, $2
           special = @source[/^kind :(\w+)/, 1]
-          if special then { "live" => :live, "socket" => :socket, "stripe_webhook" => :stripe }.fetch(special, :endpoint)
+          if special then { "live" => :live, "socket" => :socket, "mcp" => :mcp, "stripe_webhook" => :stripe }.fetch(special, :endpoint)
           elsif side == "api" then (FORMS + ["get"]).include?(name) ? :api : nil
           elsif name == "page" then :page
           elsif name == "get" then :endpoint
@@ -79,6 +79,7 @@ module RubyLsp
         when :endpoint then { **ROUTE, **INPUT, **RUN }
         when :live then { **ROUTE, **LISTEN }
         when :socket then { **ROUTE, **LISTEN, **RECEIVE }
+        when :mcp then { **ROUTE, **MCP }
         when :stripe then { **ROUTE.slice(:access, :kind), **STRIPE }
         when :shared then { **SHOW, **LOAD }
         when :app then APP.except(:use)
@@ -95,7 +96,7 @@ module RubyLsp
         when :form then { **route, **REDIRECT, **SENT }
         when :api then { **route, **SENT }
         when :endpoint then { **route, **REDIRECT, **SENT, **ENDPOINT }
-        when :live then route
+        when :live, :mcp then route
         when :socket then { **route, **SOCKET }
         when :stripe then HELPERS
         when :shared then { **HELPERS, **VISITOR }

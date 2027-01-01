@@ -45,6 +45,9 @@ module Oba
       # limit 5, per: 60, by: :ip     (seconds; by: :ip, :user or the name of an input field)
       def limit(count, per:, by: :ip) = (@limits ||= []) << { count:, per:, by: }
 
+      # Only MCP servers can let programs log in with the browser. See oauth.rb.
+      def oauth? = false
+
       # Dynamic parts of the URL. All are required; a value of the wrong type answers 404.
       def params(&block) = field_list(:@params, block)
       def query(&block) = field_list(:@query, block)
@@ -147,6 +150,9 @@ module Oba
     # --- inside oba ---
 
     def stop(response) = throw(:oba_response, response)
+
+    # Tells a program without a valid token what it needs.
+    def challenge = "Bearer"
 
     # The first message for each field, with the field's name from the language file.
     def model_errors(record)

@@ -112,7 +112,7 @@ module Oba
         return user if user.verified_at
         end_sessions(user)
         Database::Identity.where(user_id: user.id).delete_all
-        Database::APIToken.where(user_id: user.id).delete_all
+        end_api_tokens(user)
         user.update!(verified_at: Time.now, password_hash: nil)
         user
       end
@@ -150,12 +150,17 @@ module Oba
         token
       end
 
-      # Ends the token of this request, or all tokens of a user.
+      # Ends the token of this request, or all tokens of a user, also those of connected programs.
       def end_api_token(request) = Database::APIToken.where(token_hash: hash(bearer(request))).delete_all
-      def end_api_tokens(user) = Database::APIToken.where(user_id: user.id).delete_all
+
+      def end_api_tokens(user)
+        Database::APIToken.where(user_id: user.id).delete_all
+        OAuth.end_all(user)
+      end
 
       def api_user(request)
         token = bearer(request) or return nil
+        return OAuth.user(request, token) if token.start_with?(OAuth::PREFIX)
         row = Database::APIToken.find_by(token_hash: hash(token))
         return nil if row.nil? || (row[:expires_at] && row[:expires_at] < Time.now)
         row.update!(last_used_at: Time.now) if row[:last_used_at].nil? || row[:last_used_at] < Time.now - 60
@@ -167,6 +172,7 @@ module Oba
         Database::Session.where(expires_at: ...Time.now).delete_all
         Database::AuthToken.where(expires_at: ...Time.now).delete_all
         Database::APIToken.where(expires_at: ...Time.now).delete_all
+        OAuth.clean
       end
 
       private

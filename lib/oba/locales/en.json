@@ -27,6 +27,36 @@
         "429": "Too many requests. Try again later.",
         "500": "Something went wrong. We have been told about it.",
         "503": "We will be back soon."
+      },
+      "oauth": {
+        "title": "Connect %{program}?",
+        "explain": "%{program} wants to use %{site} with your account.",
+        "account": "Your account",
+        "other_account": "Use another account",
+        "what": "What it gets",
+        "from": "Comes from",
+        "goes_to": "Sends you to",
+        "this_computer": "a program on this computer",
+        "an_app": "an app that opens %{scheme}: links",
+        "warning": "Only allow this if you started it yourself just now.",
+        "unproven": "The program chose its name itself, and we can't check it.",
+        "allow": "Allow",
+        "deny": "Don't allow",
+        "later": "You can disconnect it at any time:",
+        "programs": "Connected programs",
+        "no_programs": "No program is connected to your account.",
+        "last_used": "last used %{date}",
+        "disconnect": "Disconnect",
+        "login": "Log in",
+        "email": "Email",
+        "password": "Password",
+        "wrong_password": "The email or password is wrong",
+        "problem": "This program can't be connected",
+        "unknown": "This program is not known here. Connect it again.",
+        "wrong_address": "The program wants to send you to an address that is not its own.",
+        "too_old": "The program uses a login that is not safe. Update it, or use an API token.",
+        "wrong_server": "The program asks for something that is not at %{address}.",
+        "too_long": "The address is too long."
       }
     }
   }

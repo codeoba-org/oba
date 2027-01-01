@@ -7,7 +7,7 @@ class Doc
   GROUPS = {
     "Start" => %w[overview start commands editor],
     "Build" => %w[routes pages forms login database jobs-and-email files],
-    "Add" => %w[api live payments ai languages seo admin-and-backups],
+    "Add" => %w[api live payments ai mcp languages seo admin-and-backups],
     "Run" => %w[testing problems settings deploy],
     "More" => %w[agents architecture]
   }.freeze

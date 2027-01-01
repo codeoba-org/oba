@@ -8,6 +8,7 @@ module Oba
       stream: -> { Endpoint },
       live: -> { LiveStream },
       socket: -> { WebSocket },
+      mcp: -> { MCP },
       stripe_webhook: -> { Stripe::Webhook }
     }.freeze
 

@@ -53,6 +53,16 @@ module Oba
       end
     end
 
+    # Calls a tool of an MCP server the way an AI does, and returns the text that the AI gets.
+    #   assert_includes call_tool("/api/mcp", "list_notes", limit: 5), "Buy milk"
+    def call_tool(path, name, **input)
+      message = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name:, arguments: input } }
+      send_request(:post, path, ::JSON.generate(message), inertia: false, type: "application/json", accept: "application/json, text/event-stream")
+      return unless response.ok?
+      flunk("The MCP server answered: #{json.dig(:error, :message)}") if json[:error]
+      json[:result][:content].map { it[:text] }.join("\n")
+    end
+
     def follow_redirect = get(response["location"])
     def upload(file, type = "application/octet-stream") = Rack::Test::UploadedFile.new(file, type)
 
@@ -105,10 +115,11 @@ module Oba
     # Redis isn't undone by the transaction around a test.
     def clear_redis = Redis.client.then { |redis| redis.scan_each(match: "oba:*") { redis.del(it) } }
 
-    def send_request(verb, path, input, inertia:, type: nil)
+    def send_request(verb, path, input, inertia:, type: nil, accept: nil)
       headers = @headers.dup
       headers.merge!("HTTP_X_INERTIA" => "true", "HTTP_X_INERTIA_VERSION" => Assets.version) if inertia
       headers["CONTENT_TYPE"] = type if type
+      headers["HTTP_ACCEPT"] = accept if accept
       headers["HTTP_REFERER"] = @last_page if @last_page
       @browser.public_send(verb, path, input, headers)
       @response = @browser.last_response

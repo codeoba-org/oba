@@ -8,9 +8,9 @@ module Oba
     LONGEST = 100_000 # letters of an answer that are shown
     TOKEN_NAME = "debug page"
 
-    # Live connections stay open, so a form can't show them.
+    # Live connections stay open, so a form can't show them. MCP servers speak their own protocol.
     def routes
-      Oba.app!.router.routes.select { it.side == :api && !(it.handler <= LiveStream) && !socket?(it) }.sort_by { [it.pattern, it.method] }
+      Oba.app!.router.routes.select { it.side == :api && !(it.handler <= LiveStream) && !special?(it) }.sort_by { [it.pattern, it.method] }
     end
 
     def find(method, pattern) = routes.find { it.method == method && it.pattern == pattern }
@@ -43,7 +43,8 @@ module Oba
 
     private
 
-    def socket?(route) = route.handler.ancestors.any? { it.name == "Oba::WebSocket" }
+    # By name, because asking for the class would load a gem that the app may not have.
+    def special?(route) = route.handler.ancestors.any? { %w[Oba::WebSocket Oba::MCP].include?(it.name) }
 
     def send_request(method, path, body, user, from)
       env = Rack::MockRequest.env_for(Oba.url(path), method:, input: body.dup)

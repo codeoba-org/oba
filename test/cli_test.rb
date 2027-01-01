@@ -52,12 +52,13 @@ class CLITest < Minitest::Test
       { "site" => "web/ask/page.svelte", "shop" => "api/ask/post.rb" }.each do |name, ask|
         app = "#{folder}/#{name}"
         assert oba("new", name, "--yes", "--no-install", *("--api" if name == "shop"), chdir: folder).last
-        [%w[stripe], %w[ai], %w[mail invoice]].each do |what|
+        [%w[stripe], %w[ai], %w[mcp], %w[mail invoice]].each do |what|
           out, ok = oba("add", *what, chdir: app)
           assert ok, out
         end
         assert_path_exists "#{app}/#{ask}"
         assert_path_exists "#{app}/ai/search_notes.rb"
+        assert_path_exists "#{app}/api/mcp/post.rb"
         assert_path_exists "#{app}/migrations/20260101000010_create_stripe_tables.rb"
         Dir["#{app}/**/*.rb"].each { assert RubyVM::InstructionSequence.compile(File.read(it)), it }
       end

@@ -70,7 +70,7 @@ Between Ruby and Svelte, oba speaks the protocol of [Inertia](https://inertiajs.
 | `api/` | [JSON](api.md) for other programs |
 | `models/`, `migrations/` | the [database](database.md) |
 | `jobs/`, `mail/` | [background work and email](jobs-and-email.md) |
-| `ai/` | [tools](ai.md#tools) that an AI may use |
+| `ai/` | tools that an AI may use, in your [chats](ai.md#tools) or an [MCP server](mcp.md) |
 | `locales/` | [translations](languages.md) |
 | `public/` | files that are sent as they are |
 | `test/` | [tests](testing.md) |

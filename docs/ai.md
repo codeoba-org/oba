@@ -103,6 +103,8 @@ chat = Oba::AI.claude("claude-opus-5-5", tools: [CountNotes.new(current_user)])
 Text from visitors, notes or web pages can contain instructions that the model may follow. So give a tool the current
 user, let it reach only what that user may see, and be careful with tools that change or send something.
 
+To let other programs use your tools, such as Claude Code, offer them in an [MCP server](mcp.md).
+
 ## Continue later
 
 ```ruby

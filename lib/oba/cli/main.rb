@@ -151,7 +151,7 @@ module Oba
         UI.info(app.website? ? "Wrote web/oba.gen.ts" : "This app has no pages, so it needs no types")
       end
 
-      desc "add [KIND] [NAME]", "Create files: page, api, model, migration, job, mail, stripe, ai or skills"
+      desc "add [KIND] [NAME]", "Create files: page, api, model, migration, job, mail, stripe, ai, mcp or skills"
       option :method, enum: %w[get post put patch delete], desc: "For an api. Without it, oba asks"
       option :yes, type: :boolean, aliases: "-y", desc: "Use GET without asking"
       def add(kind = nil, name = nil)

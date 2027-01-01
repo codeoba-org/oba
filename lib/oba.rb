@@ -140,5 +140,7 @@ module Oba
   autoload :Redis, "oba/redis"
   autoload :Stripe, "oba/stripe"
   autoload :AI, "oba/ai"
+  autoload :MCP, "oba/mcp"
+  autoload :OAuth, "oba/oauth"
   autoload :CLI, "oba/cli"
 end

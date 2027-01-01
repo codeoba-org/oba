@@ -96,13 +96,15 @@ module Oba
     end
 
     # A JSON Schema for typed AI answers and tools. Both providers want every field listed as required.
-    def to_json_schema
-      { type: "object", properties: @list.to_h { [it.name, schema(it)] }, required: @list.map { it.name.to_s }, additionalProperties: false }
+    # MCP doesn't: with `all_required: false`, a field without `required: true` may be left out.
+    def to_json_schema(all_required: true)
+      required = all_required ? @list : @list.select { it.required? && !it.options.key?(:default) }
+      { type: "object", properties: @list.to_h { [it.name, schema(it, all_required)] }, required: required.map { it.name.to_s }, additionalProperties: false }
     end
 
     private
 
-    def schema(field)
+    def schema(field, all_required)
       type = case field.type
       when :string, :file then { type: "string" }
       when :date then { type: "string", format: "date" }
@@ -110,8 +112,8 @@ module Oba
       when :integer then { type: "integer" }
       when :float then { type: "number" }
       when :boolean then { type: "boolean" }
-      when :object then field.children.to_json_schema
-      when :list then { type: "array", items: field.children ? field.children.to_json_schema : schema(Field.new(:x, field.options[:of], {})) }
+      when :object then field.children.to_json_schema(all_required:)
+      when :list then { type: "array", items: field.children ? field.children.to_json_schema(all_required:) : schema(Field.new(:x, field.options[:of], {}), all_required) }
       end
       type = type.merge(enum: field.options[:in]) if field.options[:in]
       type = type.merge(description: field.options[:about]) if field.options[:about]

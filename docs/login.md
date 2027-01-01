@@ -16,8 +16,8 @@ login :password, :magic_link, :google   # in app.rb, any combination
 | `return_path("/notes")` | the page the visitor wanted before login, or this one |
 | `Oba::Auth.check(email, password)` | the user, or `nil` |
 | `Oba::Auth.set_password(user, password)` | saves a hashed password |
-| `Oba::Auth.end_sessions(user)` | logs the user out in every browser. API tokens keep working |
-| `Oba::Auth.end_api_tokens(user)` | ends all API tokens of the user |
+| `Oba::Auth.end_sessions(user)` | logs the user out in every browser. API tokens and connected programs keep working |
+| `Oba::Auth.end_api_tokens(user)` | ends all API tokens of the user, and disconnects [programs](mcp.md#connect-a-program) |
 
 Who can open what is one line per file: see [access](routes.md#who-can-open-it).
 

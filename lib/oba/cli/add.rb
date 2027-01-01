@@ -4,14 +4,14 @@ module Oba
     class Add
       KINDS = %w[page api model migration job mail].freeze
       NAME = %r{\A_?[a-zA-Z][\w]*(/_?[a-z][\w]*)*\z}
-      FEATURES = %w[stripe ai skills].freeze # ready-made files, without a name
+      FEATURES = %w[stripe ai mcp skills].freeze # ready-made files, without a name
       SKILLS = File.expand_path("../../../skills", __dir__)
       SKILL_FOLDERS = %w[.claude/skills .agents/skills].freeze # Claude Code reads the first one, other agents the second
 
       EXAMPLES = { "page" => "blog/_slug", "api" => "notes", "model" => "post", "migration" => "add_color_to_notes", "job" => "clean_up", "mail" => "invoice" }.freeze
       NOTES = { "page" => "a Svelte page and its test", "api" => "a JSON address and its test", "model" => "a model and its table",
         "migration" => "a change to the database", "job" => "work in the background", "mail" => "an email",
-        "stripe" => "payments and subscriptions", "ai" => "answers from Claude", "skills" => "what AI agents should know about oba" }.freeze
+        "stripe" => "payments and subscriptions", "ai" => "answers from Claude", "mcp" => "tools for Claude Code, Cursor and others", "skills" => "what AI agents should know about oba" }.freeze
 
       METHODS = [["GET", "get", "reads something"], ["POST", "post", "creates something"], ["PUT", "put", "replaces something"],
         ["PATCH", "patch", "changes a part of something"], ["DELETE", "delete", "deletes something"]].freeze
@@ -37,7 +37,7 @@ module Oba
 
       def ask_kind
         kinds = KINDS + FEATURES - (@website ? [] : ["page"])
-        UI.choose("What do you want to add?", kinds.map { [it.capitalize.sub("Api", "API").sub("Ai", "AI"), it, NOTES[it]] }, default: nil)
+        UI.choose("What do you want to add?", kinds.map { [it.capitalize.sub("Api", "API").sub("Ai", "AI").sub("Mcp", "MCP"), it, NOTES[it]] }, default: nil)
       end
 
       def ask_name
@@ -190,6 +190,12 @@ module Oba
       def ai
         copy "ai"
         UI.next_steps("bundle add anthropic", "ant auth login, or put ANTHROPIC_API_KEY in .env", @website ? "open http://localhost:3000/ask" : "send a question to POST /api/ask")
+      end
+
+      def mcp
+        copy "mcp"
+        UI.next_steps("bundle add mcp", "oba migrate", "oba dev", "claude mcp add --transport http my-app http://localhost:3000/api/mcp",
+          ["type /mcp in Claude Code", "opens the browser, where you log in"])
       end
 
       # The same files for every agent, because they don't all look in the same folder.

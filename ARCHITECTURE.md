@@ -68,6 +68,7 @@ The app's Gemfile adds a database gem, `sqlite3` or `pg`. Optional parts need on
 |---|---|
 | `oba/stripe` | `stripe` |
 | `oba/ai` | `anthropic`, `openai` |
+| `oba/mcp` | `mcp` |
 | `oba/storage/s3` | `aws-sdk-s3`, for both S3 and R2 |
 | `oba/redis` | `redis` |
 | `oba/ws` | `websocket-driver` |
@@ -278,7 +279,7 @@ Svelte pages normally don't use `api/`. An app with no outside clients can leave
 ### Full control
 
 For file downloads, webhooks and streaming, a file can return the whole Rack response. Its first line
-names the kind, such as `kind :raw`, `:stream`, `:live` or `:socket`. A complete Rack app can also be mounted in `app.rb`. `oba routes` lists it
+names the kind, such as `kind :raw`, `:stream`, `:live`, `:socket` or `:mcp`. A complete Rack app can also be mounted in `app.rb`. `oba routes` lists it
 as `mounted`, because oba can't check its access rules.
 
 ### Fields
@@ -545,6 +546,7 @@ reached all 1500 browsers in 7 ms. So oba keeps Puma and doesn't need Falcon.
 | Translations | shared by Ruby and Svelte |
 | Stripe | Checkout, customer portal, subscriptions and webhooks |
 | AI | Claude and OpenAI: text, streaming, typed output and tools |
+| MCP | tools from `ai/` for other programs |
 | Redis | shared cache, live updates and rate limits for several servers |
 
 **Config.** Settings are declared in `app.rb`. If any are missing or invalid, the app stops
@@ -649,7 +651,7 @@ rules start with a small set of languages.
 | `oba build` | builds the frontend |
 | `oba start` | runs everything for production |
 | `oba add page`, `oba add api` | creates the files and a test |
-| `oba add stripe`, `ai`, `mail` | also work in an API app, with files that need no pages |
+| `oba add stripe`, `ai`, `mcp`, `mail` | also work in an API app, with files that need no pages |
 | `oba migrate` | creates, runs and shows migrations |
 | `oba console` | opens Ruby with the app loaded |
 | `oba backup` | makes, lists and restores backups |
@@ -894,6 +896,34 @@ provider also accepts its own extra options, and the app can use either gem dire
 Not in v1: embeddings, vector search, image and audio generation, batch jobs and other
 providers.
 
+## MCP
+
+`kind :mcp` makes a route an MCP server. It offers tools from `ai/`, the same classes that `oba/ai` uses, so their input is
+checked in one place. The official gem speaks the protocol, because it changes often and has two incompatible generations in use.
+
+- **No sessions.** Each request stands alone, so any process can answer it, and nothing is kept between requests.
+- **Access is the normal kind**, with API tokens and limits. Cookies don't count, so it must be in `api/`.
+- **A server without tokens checks the `Host` header.** Otherwise a web page could reach one that runs on a developer's computer.
+- **Details of errors stay in the log.** The AI only gets messages about its input.
+
+### Login for programs
+
+`oauth true` lets people connect a program by logging in with the browser. `oauth.rb` is a small OAuth 2.1 server for exactly this case:
+
+- **We wrote it ourselves.** The gems that do this need Rails or Roda, and bring options that nobody here needs. There is one way to log in
+  (a code with PKCE), one kind of program (without a secret) and no scopes. An outside review matters most here.
+- **A token is bound to one MCP server.** It opens nothing else in `api/`. Only hashes are stored.
+- **Access tokens last an hour, and refresh tokens change with every use.** An old one that comes back ends the connection. For one minute it
+  is accepted, because two windows of a program often renew together.
+- **Registration stores nothing.** The program's ID holds its signed name and addresses, so strangers can't fill the database. A new
+  `SECRET_KEY` means that programs have to connect again.
+- **A program can also be an https address with a file about it,** which is the newer way. The server reads it only for a logged-in user, and
+  never from an address inside the network.
+- **Mistakes show a page on this site.** They are never sent to the program's address, because anyone can register one.
+- **The pages are plain HTML**, like the admin panel, so they work in an API too.
+
+Not in v1: scopes, login for other APIs, prompts, resources and answers in pieces.
+
 ## Docker
 
 For a website, `oba new` writes a `Dockerfile` that builds the frontend, installs the gems and copies both
@@ -917,7 +947,7 @@ oba/
 │       ├── access.rb  inertia.rb  ssr.rb  seo.rb  types.rb  check.rb
 │       ├── middleware.rb  auth.rb  jobs.rb  mail.rb  debug.rb  test.rb
 │       ├── admin.rb  backup.rb  storage.rb  cache.rb  live.rb  locales/
-│       ├── stripe.rb  ai.rb  redis.rb  ws.rb      # optional
+│       ├── stripe.rb  ai.rb  mcp.rb  oauth.rb  redis.rb  ws.rb      # optional
 │       └── cli/  views/      # commands, admin and debug pages
 │   └── ruby_lsp/oba/         # suggestions in editors: words.rb, place.rb and the plugin itself
 ├── client/                   # Vite plugin, SSR program and Svelte helpers

@@ -12,7 +12,8 @@ module Oba
 
     { Session: "sessions", Identity: "identities", AuthToken: "auth_tokens", APIToken: "api_tokens",
       QueuedJob: "oba_jobs", Schedule: "oba_schedules", Limit: "oba_limits", CachedValue: "oba_cache", LiveMessage: "oba_live",
-      StripeCustomer: "stripe_customers", Subscription: "subscriptions", StripeEvent: "stripe_events" }.each do |name, table|
+      StripeCustomer: "stripe_customers", Subscription: "subscriptions", StripeEvent: "stripe_events",
+      OAuthGrant: "oauth_grants", OAuthToken: "oauth_tokens" }.each do |name, table|
       const_set(name, Class.new(Table) { self.table_name = table })
     end
 

@@ -34,6 +34,7 @@ Each test starts with an empty database, and its changes are undone at the end.
 | `emails` | sent emails: `emails.last.to`, `.subject`, `.props[:link]`. With `--ssr` also `.html` |
 | `jobs`, `run_jobs` | waiting jobs; runs them |
 | `ai_answers "Hello"` | what the [AI](ai.md) will say |
+| `call_tool "/api/mcp", "add_note", text: "Hi"` | what a tool of an [MCP server](mcp.md) answers |
 | `assert_status 404`, `assert_redirect "/login"`, `assert_invalid :text` | checks the last answer |
 
 With Postgres, tests use their own database, `myapp_test`. Set `TEST_DATABASE_URL` for another one.

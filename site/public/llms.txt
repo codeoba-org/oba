@@ -23,6 +23,7 @@ In an oba app, `oba add skills` writes skills for AI agents, and the docs are in
 - [Live updates](https://oba.codeoba.org/docs/live/markdown): server to browser, and WebSockets
 - [Payments](https://oba.codeoba.org/docs/payments/markdown): Stripe subscriptions and one-time payments
 - [AI](https://oba.codeoba.org/docs/ai/markdown): Claude and OpenAI, streaming, tools
+- [MCP servers](https://oba.codeoba.org/docs/mcp/markdown): tools for Claude Code, Cursor and others
 - [Languages](https://oba.codeoba.org/docs/languages/markdown): translations in Ruby and Svelte
 - [Search engines and link previews](https://oba.codeoba.org/docs/seo/markdown): titles, previews, sitemap, llms.txt
 - [Admin and backups](https://oba.codeoba.org/docs/admin-and-backups/markdown): the admin panel, copies and restores

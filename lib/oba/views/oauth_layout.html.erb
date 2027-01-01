@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="<%= I18n.locale %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title><%= title %> &middot; <%= Oba.site.name %></title>
+<style>
+<%== Oba::View.style %>
+main { max-width: 460px; padding-top: 12vh; }
+h1 { text-wrap: balance; }
+dl { margin: 20px 0; border-top: 1px solid var(--line); }
+dl div { display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+dt { flex: 0 0 130px; color: var(--soft); }
+dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.answers { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.quiet { border-color: var(--field); background: none; color: inherit; }
+.link { padding: 0; border: 0; border-radius: 2px; background: none; color: var(--accent); font-weight: inherit; text-decoration: underline; }
+.program { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.program p { margin: 0; }
+</style>
+</head>
+<body>
+<main>
+<p class="soft"><% if Oba.app!.website? %><a href="/"><%= Oba.site.name %></a><% else %><%= Oba.site.name %><% end %></p>
+<%== body %>
+</main>
+</body>
+</html>

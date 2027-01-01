@@ -101,10 +101,10 @@ class DocsTest < Minitest::Test
     Dir.mktmpdir do |folder|
       run!(folder, "new", "docs", "--yes", "--login", "password,magic_link,google")
       app = File.join(folder, "docs")
-      %w[stripe ai].each { run!(app, "add", it) }
+      %w[stripe ai mcp].each { run!(app, "add", it) }
       run!(app, "add", "model", "bookmark") # the first step of start.md, which then shows its migration
       FileUtils.rm(Dir["#{app}/migrations/*_create_bookmarks.rb"])
-      gems = "gem \"stripe\"\ngem \"anthropic\"\ngem \"websocket-driver\"\n"
+      gems = "gem \"stripe\"\ngem \"anthropic\"\ngem \"mcp\"\ngem \"websocket-driver\"\n"
       File.write("#{app}/Gemfile", gems, mode: "a")
       system({ "BUNDLE_GEMFILE" => nil, "BUNDLER_SETUP" => nil, "RUBYOPT" => nil }, "bundle", "install", chdir: app, out: File::NULL) || flunk("bundle install")
       settings = File.read("#{app}/app.rb").sub("Oba.app do", "require_relative \"lib/maintenance\"\n\nOba.app do\n  stripe plans: { pro: \"price_1\" }")

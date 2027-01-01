@@ -29,6 +29,7 @@ The `README.md` of the new app shows how to try it with `curl`. Tokens end after
 |---|---|
 | `oba add stripe` | `/api/billing`, checkout, portal and the webhook, see [payments](payments.md#in-an-app-with-only-an-api) |
 | `oba add ai` | `POST /api/ask`, a stream of text, see [AI](ai.md) |
+| `oba add mcp` | `/api/mcp`, an [MCP server](mcp.md) |
 | `oba add mail invoice` | a Svelte email |
 
 Only `oba add page` doesn't, because an API has no pages.
@@ -40,7 +41,7 @@ example and press Send. You see the answer, its database queries, and the same c
 
 - The call is real: it changes your development database, and access rules and limits count as usual.
 - You need no token. oba makes one for the call and deletes it afterwards.
-- Files, live updates and WebSockets can't be tried there.
+- Files, live updates, WebSockets and MCP servers can't be tried there.
 
 ## In a website
 

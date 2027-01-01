@@ -39,7 +39,7 @@ end
 - SQLite or Postgres with Active Record, migrations, background jobs and schedules
 - Forms with checked input, rate limits and safe defaults
 - Emails written in Svelte, file storage (disk, S3, R2), cache, translations
-- Live updates, WebSockets, Stripe payments, Claude and OpenAI
+- Live updates, WebSockets, Stripe payments, Claude and OpenAI, MCP servers
 - An admin panel for websites and APIs, database backups, search engine tags and a sitemap
 - A debug page, test helpers and one command: `oba`
 
@@ -82,6 +82,7 @@ If you work with an AI agent, run `oba add skills` in your app. It teaches Claud
 | [Live updates](docs/live.md) | server to browser, and WebSockets |
 | [Payments](docs/payments.md) | Stripe subscriptions and one-time payments |
 | [AI](docs/ai.md) | Claude and OpenAI, streaming, tools |
+| [MCP servers](docs/mcp.md) | tools for Claude Code, Cursor and others |
 | [Search engines](docs/seo.md) | titles, previews, sitemap, llms.txt |
 | [Languages](docs/languages.md) | translations in Ruby and Svelte |
 | [Admin and backups](docs/admin-and-backups.md) | the admin panel, copies and restores |

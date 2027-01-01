@@ -1,0 +1,20 @@
+<h1><%= t.call("title", program: client.name) %></h1>
+<p><%= t.call("explain", program: client.name, site: Oba.site.name) %></p>
+<form method="post">
+<dl>
+  <div><dt><%= t.call("account") %></dt><dd><%= email %><br><button class="link" name="answer" value="other_account"><%= t.call("other_account") %></button></dd></div>
+<% if about %>
+  <div><dt><%= t.call("what") %></dt><dd><%= about %></dd></div>
+<% end %>
+<% if client.host %>
+  <div><dt><%= t.call("from") %></dt><dd><%= client.host %></dd></div>
+<% end %>
+  <div><dt><%= t.call("goes_to") %></dt><dd><%= place %></dd></div>
+</dl>
+<p><strong><%= t.call("warning") %></strong><% unless client.host %> <%= t.call("unproven") %><% end %></p>
+<div class="answers">
+  <button name="answer" value="allow"><%= t.call("allow") %></button>
+  <button class="quiet" name="answer" value="deny"><%= t.call("deny") %></button>
+</div>
+</form>
+<p class="soft"><%= t.call("later") %> <a href="/oauth/programs"><%= t.call("programs") %></a></p>
