@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { Link, getUrl } from '$oba'
+  import GitHub from './GitHub.svelte'
   import Logo from './Logo.svelte'
 
   let { children }: { children: Snippet } = $props()
@@ -18,6 +19,7 @@
     <Link href="/docs/start" aria-current={current('/docs/start')}>First app</Link>
     <Link href="/docs" aria-current={path.startsWith('/docs') && path !== '/docs/start' && path !== '/docs/agents' ? 'page' : undefined}>Docs</Link>
     <Link href="/docs/agents" aria-current={current('/docs/agents')}>AI agents</Link>
+    <GitHub />
   </nav>
 </header>
 
@@ -138,12 +140,20 @@
     }
   }
 
+  /* The links don't fit next to the logo, so they get their own row. */
   @media (max-width: 30rem) {
+    header {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+    }
+
     header :global(.logo) {
       height: 1.6rem;
     }
 
     nav {
+      width: 100%;
+      justify-content: space-between;
       font-size: 0.9rem;
     }
   }

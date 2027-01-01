@@ -12,6 +12,7 @@ bundle exec oba check && bundle exec oba test --ssr
 |---|---|
 | `models/doc.rb` | reads the docs, turns them into HTML, and searches them. **A new page needs a place in `GROUPS`** and a line in `public/llms.txt`. A test reminds you |
 | `models/camp.rb` | the example app and the list of features on the home page |
+| `jobs/count_stars.rb` | asks GitHub for the stars in the header, every 10 minutes |
 | `web/Camp.svelte` | the tents. Their doors follow the rules of `../lib/oba/access.rb` |
 | `web/art.ts`, `public/hills.svg`, the icons and `og.png` | made by `uv run ../brand/build.py` |
 

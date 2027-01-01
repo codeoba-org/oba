@@ -57,7 +57,9 @@ export interface Inputs {
 
 }
 
-export type SharedProps = Record<string, never>
+export type SharedProps = {
+  stars: number | null
+}
 
 export type PageProps<Name extends keyof Pages> = Pages[Name]
 export type ActionInput<Name extends keyof Inputs> = Inputs[Name]

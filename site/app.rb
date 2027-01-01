@@ -21,4 +21,7 @@ Oba.app do
   # trust_proxies "127.0.0.1", "10.0.0.0/8"
 
   search_engines true
+
+  # GitHub allows 60 questions an hour without a token.
+  schedule "every 10 minutes", CountStars
 end
