@@ -1,7 +1,7 @@
 # Login
 
 ```ruby
-login :password, :magic_link, :google   # in app.rb, any combination
+login :password, :magic_link, :google, :github   # in app.rb, any combination
 ```
 
 `oba new` writes the pages for the methods you choose: `web/login`, `web/signup`,
@@ -37,21 +37,76 @@ oba admin you@example.com
 
 Then use `access role: "admin"`, or `current_user.admin?`.
 
-## Google
+## Google, GitHub and others
 
-1. Create an OAuth client at <https://console.cloud.google.com/apis/credentials>, type "Web application".
-2. Add the redirect address `https://your-site.com/login/google/callback`, and
-   `http://localhost:3000/login/google/callback` for your computer.
-3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+Each service needs a client ID and a secret, which you get from the service. Give it the redirect address of your site, and
+`http://localhost:3000/login/NAME/callback` for your computer.
 
-If a user with the same email exists, Google logs into that account, but only when Google has verified the email.
+| Service | Keys from | Redirect address | Settings |
+|---|---|---|---|
+| Google | [Google Cloud](https://console.cloud.google.com/apis/credentials), type "Web application" | `https://your-site.com/login/google/callback` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| GitHub | [Developer settings](https://github.com/settings/developers), an OAuth app. It takes one address, so make a second one for your computer | `https://your-site.com/login/github/callback` | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
+
+To add one later, put its name in the `login` line and a link on your login page:
+
+```svelte
+<a class="button quiet" href="/login/github">Continue with GitHub</a>
+```
+
+Two files handle every service: `web/login/_provider/get.rb` and `web/login/_provider/callback/get.rb`. If your app was made
+without them, copy them from a new app.
+
+If a user with the same email exists, the service logs into that account, but only when it has verified the email.
+
+### Any service with OpenID Connect
+
+Okta, Auth0, Keycloak, GitLab and many others speak OpenID Connect. Choose a name, and give the address of the service:
+
+```ruby
+login :password, okta: Oba::Login::OpenID.new("Okta", issuer: "https://example.okta.com")
+```
+
+The name decides the rest: the link is `/login/okta`, and the settings are `OKTA_CLIENT_ID` and `OKTA_CLIENT_SECRET`.
+Keep the name afterwards, because it is stored with each user. The service must say that the email is verified (`email_verified`).
+Microsoft doesn't, so it needs an adapter of its own.
+
+### Your own adapter
+
+For a service with plain OAuth, write a small class. oba does the redirects, the security checks and the accounts:
+
+```ruby
+# lib/discord.rb
+class Discord < Oba::Login::Provider
+  def title = "Discord"
+
+  private
+
+  def scope = "identify email"
+  def authorize_url = "https://discord.com/oauth2/authorize"
+  def token_url = "https://discord.com/api/oauth2/token"
+
+  def person(answer, _saved)
+    user = get("https://discord.com/api/users/@me", token: answer["access_token"])
+    Oba::Login::Person.new(uid: user["id"], email: user["email"], verified: user["verified"])
+  end
+end
+```
+
+```ruby
+require_relative "lib/discord" # at the top of app.rb
+
+login :password, discord: Discord.new
+```
+
+`uid` is the service's ID for the person, which never changes. Only pass `verified: true` if the service checked the email:
+otherwise, anybody could open the account of somebody else.
 
 ## The account page
 
 People change their password and delete their account at `/account`. Both use `access :recent`.
 
 The tables that `oba new` creates delete the user's rows with the user. If you use payments, call
-`Oba::Stripe.cancel(user)` first, or Stripe keeps charging. Uploaded files need their own delete.
+`Oba::Payments.cancel(user)` first, or the provider keeps charging. Uploaded files need their own delete.
 
 ## API tokens
 

@@ -74,7 +74,7 @@ module Oba
       option :description, desc: "One sentence about the site"
       option :database, enum: %w[sqlite postgres], desc: "Where the data is"
       option :api, type: :boolean, desc: "Only an API and an admin panel, without pages"
-      option :login, desc: "password,magic_link,google or none"
+      option :login, desc: "password,magic_link,google,github or none"
       option :yes, type: :boolean, aliases: "-y", desc: "Use the defaults without asking"
       option :install, type: :boolean, default: true, desc: "Only write the files, without gems and npm packages"
       def new(folder = nil) = New.new(folder, options).run
@@ -151,7 +151,7 @@ module Oba
         UI.info(app.website? ? "Wrote web/oba.gen.ts" : "This app has no pages, so it needs no types")
       end
 
-      desc "add [KIND] [NAME]", "Create files: page, api, model, migration, job, mail, stripe, ai, mcp or skills"
+      desc "add [KIND] [NAME]", "Create files: page, api, model, migration, job, mail, stripe, polar, ai, mcp or skills"
       option :method, enum: %w[get post put patch delete], desc: "For an api. Without it, oba asks"
       option :yes, type: :boolean, aliases: "-y", desc: "Use GET without asking"
       def add(kind = nil, name = nil)

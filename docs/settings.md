@@ -7,10 +7,10 @@
 | Line | Does |
 |---|---|
 | `describe name:, description:, locale:` | the site's name, description and language |
-| `login :password, :magic_link, :google` | how people [log in](login.md) |
+| `login :password, :magic_link, :google, :github` | how people [log in](login.md) |
 | `schedule "every day at 03:00 UTC", CleanUp` | runs a [job](jobs-and-email.md#schedules) |
 | `admin at: "/admin" do ... end` | the [admin panel](admin-and-backups.md) |
-| `stripe plans: { pro: "price_123" }` | [plans](payments.md) |
+| `payments :stripe, plans: { pro: "price_123" }` | [who takes the money, and the plans](payments.md) |
 | `search_engines true` | lets [search engines](seo.md) in |
 | `trust_proxies "10.0.0.0/8"` | believes these proxies about the visitor's address |
 | `mount "/path", RackApp` | adds another Rack app |
@@ -41,8 +41,9 @@ On your computer, `.env` is read too. Don't commit it.
 | `SMTP_URL`, `MAIL_FROM` | see [Email](jobs-and-email.md#email) |
 | `STORAGE_URL`, `BACKUP_URL` | see [Files](files.md) and [Backups](admin-and-backups.md#backups) |
 | `REDIS_URL` | shares the cache, limits and live messages between servers. Needs `bundle add redis` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | see [Google](login.md#google) |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | see [Payments](payments.md) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | see [Google, GitHub and others](login.md#google-github-and-others). Each service has its own two |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | see [Stripe](payments.md#stripe) |
+| `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_SERVER` | see [Polar](payments.md#polar) |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | see [AI](ai.md) |
 | `PORT` | the port of `oba start`, 3000 by default |
 | `OBA_THREADS` | requests at the same time in each web process, 5 by default |

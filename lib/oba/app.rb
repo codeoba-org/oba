@@ -7,12 +7,13 @@ module Oba
     Site = Struct.new(:name, :description, :url, :locale)
     FOLDERS = %w[models jobs ai].freeze
 
-    attr_reader :root, :site, :settings, :router, :loader, :schedules, :logins, :mounts, :login_path, :trusted_proxies
+    attr_reader :root, :site, :settings, :router, :loader, :schedules, :logins, :login_providers, :mounts, :login_path, :trusted_proxies
 
     def initialize(root, &block)
       @root = File.realpath(root)
       @schedules = []
       @logins = []
+      @login_providers = {}
       @mounts = {}
       @middleware = nil
       @login_path = "/login"
@@ -45,11 +46,16 @@ module Oba
       @extra_settings = Fields.new(&block)
     end
 
-    # The login methods this app uses: :password, :magic_link and :google.
-    def login(*methods, path: "/login")
-      unknown = methods - Auth::METHODS
-      raise SetupError.new("Unknown login method: #{unknown.join(", ")}", hint: "Use #{Auth::METHODS.map(&:inspect).join(", ")}.") if unknown.any?
-      @logins = methods
+    # The login methods this app uses: :password, :magic_link, :google and :github.
+    # Other services need an adapter: login :password, okta: Oba::Login::OpenID.new("Okta", issuer: "https://example.okta.com")
+    def login(*methods, path: "/login", **adapters)
+      unknown = methods - Auth::METHODS - Login::BUILT_IN.keys
+      raise SetupError.new("Unknown login method: #{unknown.join(", ")}", hint: "Use #{(Auth::METHODS + Login::BUILT_IN.keys).map(&:inspect).join(", ")}, or give it an adapter.") if unknown.any?
+      wrong = adapters.keys.find { !it.match?(/\A[a-z][a-z0-9_]*\z/) }
+      raise SetupError.new("#{wrong} can't be the name of a login", hint: "Use a-z, 0-9 and _, such as okta.") if wrong
+      built_in = Login::BUILT_IN.slice(*methods).transform_values(&:call)
+      @login_providers = built_in.merge(adapters).to_h { |name, provider| [name, provider.named(name)] }
+      @logins = methods | adapters.keys
       @login_path = path
     end
 
@@ -59,9 +65,13 @@ module Oba
       @schedules << { name: "#{job.name}(#{args.join(", ")})", time:, cron:, job: job.name, args: }
     end
 
-    # Plans and their Stripe prices: stripe plans: { pro: "price_123" }, pricing: "/pricing"
-    def stripe(plans:, pricing: "/pricing")
-      @stripe = { plans:, pricing: }
+    # Who takes the money, and the plans with their prices there: payments :stripe, plans: { pro: "price_123" }
+    # Instead of :stripe or :polar, it can be an adapter of your own.
+    def payments(provider, plans: {}, pricing: "/pricing")
+      if provider.is_a?(Symbol) && !Payments::BUILT_IN.key?(provider)
+        raise SetupError.new("Unknown payment provider: #{provider}", hint: "Use #{Payments::BUILT_IN.keys.map(&:inspect).join(", ")}, or an adapter of your own.")
+      end
+      @payments = { provider:, plans:, pricing: }
     end
 
     # Puts another Rack app at a path. oba can't check its access rules.
@@ -90,7 +100,7 @@ module Oba
     # --- used by oba ---
 
     def ssr? = @ssr
-    def stripe_options = @stripe || raise(SetupError.new("Stripe has no plans", hint: 'Add to app.rb: stripe plans: { pro: "price_123" }'))
+    def payment_options = @payments || raise(SetupError.new("This app has no payments", hint: 'Add to app.rb: payments :stripe, plans: { pro: "price_123" }'))
     def search_engines? = @search_engines && Oba.production?
     def middleware_list = @middleware || Middleware::DEFAULT.map { [it, [], {}] }
     def path(*parts) = File.join(@root, *parts)
@@ -172,14 +182,17 @@ module Oba
         string :storage_url, default: "file://data/files"
         string :backup_url, optional: true
         string :redis_url, optional: true
-        string :google_client_id, optional: true
-        string :google_client_secret, optional: true
         string :stripe_secret_key, optional: true
         string :stripe_webhook_secret, optional: true
+        string :polar_access_token, optional: true
+        string :polar_webhook_secret, optional: true
+        string :polar_server, default: "sandbox", in: %w[sandbox production]
         string :anthropic_api_key, optional: true
         string :openai_api_key, optional: true
       end
-      fields = [builtin, @extra_settings].compact
+      providers = @login_providers.keys
+      keys = Fields.new { providers.each { |name| string :"#{name}_client_id", optional: true; string :"#{name}_client_secret", optional: true } }
+      fields = [builtin, keys, @extra_settings].compact
       problems = []
       data = fields.each_with_object({}) do |list, all|
         input = list.names.to_h { |name| [name.to_s, ENV[name.to_s.upcase]] }.compact
@@ -192,7 +205,10 @@ module Oba
         # Good enough on one computer: the same for every process, and never used in production.
         data[:secret_key] = Digest::SHA512.hexdigest("oba development #{@root}")
       end
-      problems << "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are needed for Google login" if @logins.include?(:google) && Oba.production? && !(data[:google_client_id] && data[:google_client_secret])
+      @login_providers.each do |name, provider|
+        next if !Oba.production? || (data[:"#{name}_client_id"] && data[:"#{name}_client_secret"])
+        problems << "#{name.upcase}_CLIENT_ID and #{name.upcase}_CLIENT_SECRET are needed for #{provider.title} login"
+      end
       if problems.any? && !ENV["OBA_BUILD"] # building needs no secrets
         raise SetupError.new("Some settings are missing or wrong", problems.join("\n"), hint: "Set them as environment variables, or in .env during development.")
       end

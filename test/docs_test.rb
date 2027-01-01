@@ -99,7 +99,7 @@ class DocsTest < Minitest::Test
   def test_the_examples_work
     skip "DOCS_TEST is not set" unless ENV["DOCS_TEST"]
     Dir.mktmpdir do |folder|
-      run!(folder, "new", "docs", "--yes", "--login", "password,magic_link,google")
+      run!(folder, "new", "docs", "--yes", "--login", "password,magic_link,google,github")
       app = File.join(folder, "docs")
       %w[stripe ai mcp].each { run!(app, "add", it) }
       run!(app, "add", "model", "bookmark") # the first step of start.md, which then shows its migration
@@ -107,7 +107,7 @@ class DocsTest < Minitest::Test
       gems = "gem \"stripe\"\ngem \"anthropic\"\ngem \"mcp\"\ngem \"websocket-driver\"\n"
       File.write("#{app}/Gemfile", gems, mode: "a")
       system({ "BUNDLE_GEMFILE" => nil, "BUNDLER_SETUP" => nil, "RUBYOPT" => nil }, "bundle", "install", chdir: app, out: File::NULL) || flunk("bundle install")
-      settings = File.read("#{app}/app.rb").sub("Oba.app do", "require_relative \"lib/maintenance\"\n\nOba.app do\n  stripe plans: { pro: \"price_1\" }")
+      settings = File.read("#{app}/app.rb").sub("Oba.app do", "require_relative \"lib/maintenance\"\n\nOba.app do\n  payments :stripe, plans: { pro: \"price_1\" }")
         .sub(/^ *use Oba::Middleware::RequestID\n/) { "#{it}    use Maintenance, message: \"Moving\"\n" }
       File.write("#{app}/app.rb", settings)
       examples = Dir["#{DOCS}/*.md"].sort.flat_map { File.read(it).scan(/^```\w+\n(?:#|<!--|<%#) ((?:web|api|models|jobs|mail|ai|lib|migrations|test)\/\S+)[^\n]*\n(.*?)^```/m) }

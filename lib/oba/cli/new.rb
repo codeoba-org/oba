@@ -7,13 +7,15 @@ module Oba
     class New
       TEMPLATES = File.expand_path("../../../templates", __dir__)
       GEM_ROOT = File.expand_path("../../..", __dir__)
-      LOGINS = [["Password", :password, "with a verified email"], ["Magic link", :magic_link, "a login link by email"], ["Google", :google, "needs keys from Google"]].freeze
+      LOGINS = [["Password", :password, "with a verified email"], ["Magic link", :magic_link, "a login link by email"], ["Google", :google, "needs keys from Google"], ["GitHub", :github, "needs keys from GitHub"]].freeze
 
-      # Files that belong to one login method.
+      SERVICES = { google: "Google", github: "GitHub" }.freeze
+
+      # Files that belong to one login method, or to several that share them.
       ONLY = {
-        password: %w[web/signup web/password web/verify web/login/post.rb web/login/confirm/post.rb web/account/password jobs/send_verification jobs/send_reset mail/verify mail/reset_password],
-        magic_link: %w[web/login/magic web/login/link jobs/send_login_link mail/login_link],
-        google: %w[web/login/google]
+        %i[password] => %w[web/signup web/password web/verify web/login/post.rb web/login/confirm/post.rb web/account/password jobs/send_verification jobs/send_reset mail/verify mail/reset_password],
+        %i[magic_link] => %w[web/login/magic web/login/link jobs/send_login_link mail/login_link],
+        SERVICES.keys => %w[web/login/_provider]
       }.freeze
       NEEDS_USERS = %w[web/login web/logout web/account web/notes models migrations/20260101000001 migrations/20260101000003
         test/notes_test test/login_test test/admin_test test/account_test jobs mail].freeze
@@ -67,12 +69,13 @@ module Oba
       end
 
       def api? = @api
+      def services = SERVICES.slice(*@logins)
 
       def parse_logins
         return [] if @options[:login] == "none"
         list = @options[:login].split(",").map { it.strip.to_sym }
-        unknown = list - Auth::METHODS
-        raise SetupError.new("Unknown login: #{unknown.join(", ")}", hint: "Use password, magic_link, google or none.") if unknown.any?
+        unknown = list - LOGINS.map { it[1] }
+        raise SetupError.new("Unknown login: #{unknown.join(", ")}", hint: "Use password, magic_link, google, github or none.") if unknown.any?
         list
       end
 
@@ -94,7 +97,7 @@ module Oba
       def skip?(file)
         return false if api?
         return true if @logins.empty? && NEEDS_USERS.any? { file.start_with?(it) } && file != "mail/layout.svelte"
-        ONLY.any? { |login, paths| !@logins.include?(login) && paths.any? { file.start_with?(it) } }
+        ONLY.any? { |methods, paths| !methods.intersect?(@logins) && paths.any? { file.start_with?(it) } }
       end
 
       def target_name(file)

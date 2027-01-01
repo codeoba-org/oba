@@ -47,9 +47,8 @@ module Oba
           handler.send(:redirect, "#{Oba.app!.login_path}/confirm")
         when :role then raise HTTPError.new(403) unless Array(value).map(&:to_s).include?(user.role.to_s)
         when :plan
-          require "oba/stripe"
-          return if Stripe.on_plan?(user, value)
-          request.api? ? raise(HTTPError.new(403)) : handler.send(:redirect, Stripe.pricing_path)
+          return if Payments.on_plan?(user, value)
+          request.api? ? raise(HTTPError.new(403)) : handler.send(:redirect, Payments.pricing_path)
         end
       end
 

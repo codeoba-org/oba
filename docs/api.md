@@ -27,7 +27,7 @@ The `README.md` of the new app shows how to try it with `curl`. Tokens end after
 
 | Command | Writes |
 |---|---|
-| `oba add stripe` | `/api/billing`, checkout, portal and the webhook, see [payments](payments.md#in-an-app-with-only-an-api) |
+| `oba add stripe` or `polar` | `/api/billing`, checkout, portal and the webhook, see [payments](payments.md#in-an-app-with-only-an-api) |
 | `oba add ai` | `POST /api/ask`, a stream of text, see [AI](ai.md) |
 | `oba add mcp` | `/api/mcp`, an [MCP server](mcp.md) |
 | `oba add mail invoice` | a Svelte email |

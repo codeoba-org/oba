@@ -14,7 +14,7 @@ class CLITest < Minitest::Test
 
   def test_every_kind_of_new_app_is_complete
     Dir.mktmpdir do |folder|
-      %w[sqlite postgres].product(["none", "password", "magic_link", "google", "password,magic_link,google"]).each_with_index do |(database, login), i|
+      %w[sqlite postgres].product(["none", "password", "magic_link", "google", "github", "password,magic_link,google,github"]).each_with_index do |(database, login), i|
         out, ok = oba("new", "app#{i}", "--yes", "--database", database, "--login", login, "--name", 'The "Best" App', "--no-install", chdir: folder)
         assert ok, out
         files = Dir.glob("#{folder}/app#{i}/**/*", File::FNM_DOTMATCH).select { File.file?(it) }
@@ -27,7 +27,9 @@ class CLITest < Minitest::Test
           JSON.parse(text) if file.end_with?("package.json")
         end
         assert_equal login != "none", File.exist?("#{folder}/app#{i}/models/user.rb")
-        assert_equal login.include?("google"), File.exist?("#{folder}/app#{i}/web/login/google/get.rb")
+        assert_equal login.match?(/google|github/), File.exist?("#{folder}/app#{i}/web/login/_provider/get.rb")
+        next if login == "none"
+        %w[google github].each { assert_equal login.include?(it), File.read("#{folder}/app#{i}/web/login/page.svelte").include?("/login/#{it}") }
       end
     end
   end
@@ -59,10 +61,13 @@ class CLITest < Minitest::Test
         assert_path_exists "#{app}/#{ask}"
         assert_path_exists "#{app}/ai/search_notes.rb"
         assert_path_exists "#{app}/api/mcp/post.rb"
-        assert_path_exists "#{app}/migrations/20260101000010_create_stripe_tables.rb"
+        assert_path_exists "#{app}/migrations/20260101000010_create_payment_tables.rb"
         Dir["#{app}/**/*.rb"].each { assert RubyVM::InstructionSequence.compile(File.read(it)), it }
       end
       assert_path_exists "#{folder}/site/web/pricing/page.svelte"
+      out, ok = oba("add", "polar", chdir: "#{folder}/site")
+      refute ok, "both use the same files"
+      assert_includes out, "Nothing was changed"
       assert_path_exists "#{folder}/shop/api/billing/get.rb"
       assert_path_exists "#{folder}/shop/mail/invoice.svelte"
       refute_path_exists "#{folder}/shop/web"

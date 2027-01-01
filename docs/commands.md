@@ -12,7 +12,7 @@
 | `oba add model post` | a model and its migration |
 | `oba add job clean_up`, `oba add mail invoice` | a job, a Svelte email |
 | `oba add migration add_color_to_notes` | a migration, like `oba migrate new` |
-| `oba add stripe`, `oba add ai` | ready-made files for [payments](payments.md) and [AI](ai.md) |
+| `oba add stripe`, `oba add polar`, `oba add ai` | ready-made files for [payments](payments.md) and [AI](ai.md) |
 | `oba add mcp` | an [MCP server](mcp.md), for programs such as Claude Code |
 | `oba add skills` | [skills](agents.md) for Claude Code, Codex and other AI agents |
 | `oba migrate` | runs waiting migrations. Also `new NAME`, `status` and `undo` |

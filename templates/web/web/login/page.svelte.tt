@@ -41,9 +41,13 @@
     {/snippet}
   </Form>
 <% end -%>
-<% if logins.include?(:google) -%>
+<% if services.any? -%>
 
-  <p class="google"><a class="button quiet" href="/login/google">Continue with Google</a></p>
+  <div class="services">
+<% services.each do |name, title| -%>
+    <a class="button quiet" href="/login/<%= name %>">Continue with <%= title %></a>
+<% end -%>
+  </div>
 <% end -%>
 </div>
 
@@ -54,8 +58,11 @@
     font-size: 1.1rem;
   }
 <% end -%>
-<% if logins.include?(:google) -%>
-  .google {
+<% if services.any? -%>
+  .services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     margin-top: 2rem;
   }
 <% end -%>

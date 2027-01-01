@@ -16,7 +16,7 @@ module RubyLsp
           access :verified        # the email is verified
           access :recent          # typed their password in the last 15 minutes
           access role: :admin
-          access plan: :pro       # has this Stripe plan
+          access plan: :pro       # pays for this plan
           ```
         TEXT
         limit: ["limit ${1:10}, per: ${2:60}, by: :${3|ip,user|}", <<~TEXT],
@@ -44,7 +44,7 @@ module RubyLsp
           end
           ```
         TEXT
-        kind: ["kind :${1|stream,raw,live,socket,mcp,stripe_webhook|}", <<~TEXT]
+        kind: ["kind :${1|stream,raw,live,socket,mcp,payment_webhook|}", <<~TEXT]
           A route that isn't a usual page, form or JSON answer.
 
           - `:stream` sends an answer piece by piece
@@ -52,7 +52,7 @@ module RubyLsp
           - `:live` sends updates to the browser
           - `:socket` is a WebSocket
           - `:mcp` offers tools to programs such as Claude Code
-          - `:stripe_webhook` receives Stripe's messages
+          - `:payment_webhook` receives the messages of the payment provider
         TEXT
       }.freeze
 
@@ -96,8 +96,8 @@ module RubyLsp
         oauth: ["oauth true", "Lets people connect a program by logging in with the browser. Needs the tables from `oba add mcp`."],
         tools: ["tools do\n  [${1:AddNote}.new(current_user)]\nend", "The tools from `ai/` that this server offers, as a list."]
       }.freeze
-      STRIPE = {
-        paid: ["paid do |user, checkout|\n  $0\nend", "A one-time payment arrived. Runs in a transaction, once per payment."],
+      PAYMENTS = {
+        paid: ["paid do |user, payment|\n  $0\nend", "A one-time payment arrived. Runs in a transaction, once per payment."],
         problem: ["problem do |user, event|\n  $0\nend", "A refund, a dispute or a fraud warning."]
       }.freeze
 
@@ -186,13 +186,13 @@ module RubyLsp
 
       APP = {
         describe: ["describe name: \"$1\", description: \"$2\"", "The site's name and description, for page tags and emails. `locale: :en` is the language."],
-        login: ["login :${1|password,magic_link,google|}", "The ways to log in: `:password`, `:magic_link` and `:google`."],
+        login: ["login :${1|password,magic_link,google,github|}", "The ways to log in: `:password`, `:magic_link`, `:google` and `:github`. Other services need an adapter: `okta: Oba::Login::OpenID.new(...)`"],
         settings: ["settings do\n  string :${1:api_key}, required: true\nend", "Your own settings, from environment variables: `string :api_key` reads `API_KEY`, and `Oba.settings.api_key` returns it."],
         middleware: ["middleware do\n  $0\nend", "The middleware, in order. The first one runs first."],
         use: ["use ${1:Oba::Middleware::CORS}", "Adds one middleware. Belongs inside `middleware do`."],
         admin: ["admin at: \"/admin\" do\n  $0\nend", "The admin panel. List the tables inside with `table`."],
         schedule: ["schedule \"${1:every day at 03:00 UTC}\", ${2:CleanUp}", "Runs a job again and again."],
-        stripe: ["stripe plans: { ${1:pro}: \"${2:price_123}\" }", "Plans and their Stripe prices. `pricing: \"/pricing\"` is the page for people without a plan."],
+        payments: ["payments :${1|stripe,polar|}, plans: { ${2:pro}: \"${3:price_123}\" }", "Who takes the money, and the plans with their prices there. `pricing: \"/pricing\"` is the page for people without a plan."],
         mount: ["mount \"/${1:queue}\", ${2:RackApp}", "Puts another Rack app at a path. oba can't check who opens it."],
         trust_proxies: ["trust_proxies \"${1:127.0.0.1}\"", "Addresses of proxies, such as nginx, that say who the visitor is."],
         ssr: ["ssr ${1|true,false|}", "Whether Node renders pages on the server."],
@@ -236,7 +236,7 @@ module RubyLsp
       OPTIONS = {
         access: %w[role plan], limit: %w[per by], send_mail: %w[to subject from reply_to text], redirect: %w[away notice],
         paginate: %w[per], download: %w[name type], text: %w[status type], describe: %w[name description locale],
-        login: %w[path], stripe: %w[plans pricing], admin: %w[at], table: %w[show edit search], one: %w[optional],
+        login: %w[path], payments: %w[plans pricing], admin: %w[at], table: %w[show edit search], one: %w[optional],
         string: FIELD_OPTIONS + %w[min max in format], integer: FIELD_OPTIONS + %w[min max in], float: FIELD_OPTIONS + %w[min max in],
         boolean: FIELD_OPTIONS, date: FIELD_OPTIONS, time: FIELD_OPTIONS, object: FIELD_OPTIONS,
         file: %w[required optional max_size types about], list: FIELD_OPTIONS + %w[of min max]
@@ -247,8 +247,9 @@ module RubyLsp
       # Names with a colon, such as `access :user`. The key is the word, or the word and its option.
       SYMBOLS = {
         "access" => %w[public user guest verified recent],
-        "kind" => %w[stream raw live socket mcp stripe_webhook],
-        "login" => %w[password magic_link google],
+        "kind" => %w[stream raw live socket mcp payment_webhook],
+        "login" => %w[password magic_link google github],
+        "payments" => %w[stripe polar],
         "limit by" => %w[ip user],
         "list of" => TYPES
       }.freeze

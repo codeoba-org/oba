@@ -84,7 +84,7 @@ It fits a product with accounts, forms and data, made by one person or a small t
 Choose something else if you need one of these:
 
 - **Teams and detailed permissions.** A user has one role.
-- **Login with two factors, passkeys or GitHub.** oba has passwords, email links and Google.
+- **Login with two factors or passkeys.** oba has passwords, email links, and [other services](login.md#google-github-and-others) such as Google.
 - **HTML that arrives in pieces.** The whole page is ready before it is sent.
 - **A server without Node.** Node draws pages and emails, next to Ruby. An app without emails can [turn it off](pages.md#two-rules-for-svelte-files).
 - **A framework with years behind it.** This is a beta, and nobody outside the project has reviewed its security yet.

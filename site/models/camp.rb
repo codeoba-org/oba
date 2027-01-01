@@ -64,7 +64,7 @@ class Camp
 
   # What you want, what you write, and where to read about it.
   BOX = [
-    ["Login by password, email link or Google", "login :password, :magic_link, :google", "login"],
+    ["Login by password, email link, Google or GitHub", "login :password, :magic_link, :google, :github", "login"],
     ["An admin panel", "table User, show: [:email, :role], edit: [:role]", "admin-and-backups"],
     ["Checked forms", "string :text, required: true, max: 500", "forms"],
     ["Limits for impatient robots", "limit 5, per: 60, by: :ip", "routes#rate-limits"],

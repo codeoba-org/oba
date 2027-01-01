@@ -49,7 +49,7 @@ module RubyLsp
         when %r{\A(web|api)/(?:.*/)?(\w+)\.rb\z}
           side, name = $1, $2
           special = @source[/^kind :(\w+)/, 1]
-          if special then { "live" => :live, "socket" => :socket, "mcp" => :mcp, "stripe_webhook" => :stripe }.fetch(special, :endpoint)
+          if special then { "live" => :live, "socket" => :socket, "mcp" => :mcp, "payment_webhook" => :payments }.fetch(special, :endpoint)
           elsif side == "api" then (FORMS + ["get"]).include?(name) ? :api : nil
           elsif name == "page" then :page
           elsif name == "get" then :endpoint
@@ -80,7 +80,7 @@ module RubyLsp
         when :live then { **ROUTE, **LISTEN }
         when :socket then { **ROUTE, **LISTEN, **RECEIVE }
         when :mcp then { **ROUTE, **MCP }
-        when :stripe then { **ROUTE.slice(:access, :kind), **STRIPE }
+        when :payments then { **ROUTE.slice(:access, :kind), **PAYMENTS }
         when :shared then { **SHOW, **LOAD }
         when :app then APP.except(:use)
         when :job then JOB
@@ -98,7 +98,7 @@ module RubyLsp
         when :endpoint then { **route, **REDIRECT, **SENT, **ENDPOINT }
         when :live, :mcp then route
         when :socket then { **route, **SOCKET }
-        when :stripe then HELPERS
+        when :payments then HELPERS
         when :shared then { **HELPERS, **VISITOR }
         when :job then HELPERS
         when :tool then SENT.slice(:input)

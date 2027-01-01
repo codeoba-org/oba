@@ -4,14 +4,14 @@ module Oba
     class Add
       KINDS = %w[page api model migration job mail].freeze
       NAME = %r{\A_?[a-zA-Z][\w]*(/_?[a-z][\w]*)*\z}
-      FEATURES = %w[stripe ai mcp skills].freeze # ready-made files, without a name
+      FEATURES = %w[stripe polar ai mcp skills].freeze # ready-made files, without a name
       SKILLS = File.expand_path("../../../skills", __dir__)
       SKILL_FOLDERS = %w[.claude/skills .agents/skills].freeze # Claude Code reads the first one, other agents the second
 
       EXAMPLES = { "page" => "blog/_slug", "api" => "notes", "model" => "post", "migration" => "add_color_to_notes", "job" => "clean_up", "mail" => "invoice" }.freeze
       NOTES = { "page" => "a Svelte page and its test", "api" => "a JSON address and its test", "model" => "a model and its table",
         "migration" => "a change to the database", "job" => "work in the background", "mail" => "an email",
-        "stripe" => "payments and subscriptions", "ai" => "answers from Claude", "mcp" => "tools for Claude Code, Cursor and others", "skills" => "what AI agents should know about oba" }.freeze
+        "stripe" => "payments with Stripe", "polar" => "payments with Polar, which also handles sales tax", "ai" => "answers from Claude", "mcp" => "tools for Claude Code, Cursor and others", "skills" => "what AI agents should know about oba" }.freeze
 
       METHODS = [["GET", "get", "reads something"], ["POST", "post", "creates something"], ["PUT", "put", "replaces something"],
         ["PATCH", "patch", "changes a part of something"], ["DELETE", "delete", "deletes something"]].freeze
@@ -178,14 +178,26 @@ module Oba
       end
 
       def stripe
-        copy "stripe"
+        copy "payments"
         UI.next_steps(
           "bundle add stripe",
-          %(add to app.rb: stripe plans: { pro: "price_..." }#{', pricing: "https://your-app.com/pricing"' unless @website}),
+          %(add to app.rb: payments :stripe, plans: { pro: "price_..." }#{pricing}),
           "put STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET in .env",
           "oba migrate"
         )
       end
+
+      # The same files as for Stripe.
+      def polar
+        copy "payments"
+        UI.next_steps(
+          %(add to app.rb: payments :polar, plans: { pro: "your product ID" }#{pricing}),
+          "put POLAR_ACCESS_TOKEN and POLAR_WEBHOOK_SECRET in .env",
+          "oba migrate"
+        )
+      end
+
+      def pricing = (', pricing: "https://your-app.com/pricing"' unless @website)
 
       def ai
         copy "ai"

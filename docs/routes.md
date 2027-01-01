@@ -47,7 +47,7 @@ For anything else, name the kind in the first line:
 | `kind :stream` | answers in pieces, such as from an [AI](ai.md) |
 | `kind :live`, `kind :socket` | [live updates](live.md) |
 | `kind :mcp` | [tools](mcp.md) for programs such as Claude Code |
-| `kind :stripe_webhook` | [payments](payments.md) |
+| `kind :payment_webhook` | [payments](payments.md) |
 
 You can add your own methods with `def`, below the block that uses them. They belong to this file only.
 

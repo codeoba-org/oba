@@ -4,7 +4,7 @@ module Oba
   # Login logic. The app owns the pages and the User model; this file owns the security rules.
   # Only hashes of session, email and API tokens are stored, so a leaked database can't be used to log in.
   module Auth
-    METHODS = %i[password magic_link google].freeze
+    METHODS = %i[password magic_link].freeze # logins from other services are in login.rb
     LIFETIME = 30 * 24 * 60 * 60
     MAX_PASSWORD_BYTES = 72 # bcrypt ignores everything after this
     TOKENS = { login: 15 * 60, verify: 24 * 60 * 60, reset: 60 * 60 }.freeze

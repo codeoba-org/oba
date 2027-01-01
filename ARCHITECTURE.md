@@ -66,7 +66,7 @@ The app's Gemfile adds a database gem, `sqlite3` or `pg`. Optional parts need on
 
 | Part | Gem |
 |---|---|
-| `oba/stripe` | `stripe` |
+| `oba/payments/stripe` | `stripe` |
 | `oba/ai` | `anthropic`, `openai` |
 | `oba/mcp` | `mcp` |
 | `oba/storage/s3` | `aws-sdk-s3`, for both S3 and R2 |
@@ -527,7 +527,7 @@ reached all 1500 browsers in 7 ms. So oba keeps Puma and doesn't need Falcon.
 | Database | connection, models and migrations through Active Record |
 | Middleware | security headers, limits, logging |
 | Sessions | sessions and flash messages |
-| Auth | email and password, magic link and Google login |
+| Auth | email and password, magic link, Google, GitHub and OpenID Connect login |
 | Jobs | background jobs with retries, and scheduled jobs |
 | Mail | SMTP email drawn by Svelte, a preview in development |
 | Debug | a debug page in development, structured logs in production |
@@ -544,7 +544,7 @@ reached all 1500 browsers in 7 ms. So oba keeps Puma and doesn't need Falcon.
 | Live | server-to-browser updates over SSE |
 | WebSockets | two-way connections |
 | Translations | shared by Ruby and Svelte |
-| Stripe | Checkout, customer portal, subscriptions and webhooks |
+| Payments | checkout, customer portal, subscriptions and webhooks, with Stripe or Polar |
 | AI | Claude and OpenAI: text, streaming, typed output and tools |
 | MCP | tools from `ai/` for other programs |
 | Redis | shared cache, live updates and rate limits for several servers |
@@ -651,7 +651,7 @@ rules start with a small set of languages.
 | `oba build` | builds the frontend |
 | `oba start` | runs everything for production |
 | `oba add page`, `oba add api` | creates the files and a test |
-| `oba add stripe`, `ai`, `mcp`, `mail` | also work in an API app, with files that need no pages |
+| `oba add stripe`, `polar`, `ai`, `mcp`, `mail` | also work in an API app, with files that need no pages |
 | `oba migrate` | creates, runs and shows migrations |
 | `oba console` | opens Ruby with the app loaded |
 | `oba backup` | makes, lists and restores backups |
@@ -789,7 +789,7 @@ An app can turn on any combination of these, and one user can use several.
 |---|---|
 | Email and password | mail, for verification and reset |
 | Magic link | mail |
-| Google | a client ID and secret from Google |
+| Google, GitHub or another service | a client ID and secret from the service |
 
 oba provides the logic. The app owns the login pages and migrations, which `oba new` writes
 as starter code. A user has one role, stored as text. `oba new` starts with `user` and
@@ -824,51 +824,57 @@ as starter code. A user has one role, stored as text. `oba new` starts with `use
 - Opening the link shows a "Continue" button, and only pressing it logs the user in.
   Otherwise, email scanners that open links would use them up first.
 
-### Google
+### Other services
 
+- Each service is an adapter in `oba/login/`. It knows the addresses and how to read the person. Everything
+  that must be safe is in `oba/login.rb`, once for all of them.
 - OAuth authorization code flow with PKCE, `state` and `nonce`, using `net/http`.
-- The ID token's issuer, audience, expiry and nonce are checked.
-- Users are matched by Google's user ID (`sub`), not by email, because emails change.
+- With OpenID Connect, the ID token's issuer, audience, expiry and nonce are checked.
+- Users are matched by the service's user ID, not by email, because emails change.
+- Only services in the `login` line of `app.rb` have an address. Each has its own place in the session, so that
+  an answer from one is never accepted for another.
 
 ### Linking accounts
 
-When someone logs in with Google or a magic link and an account with that email already
+When someone logs in with another service or a magic link and an account with that email already
 exists:
 
-- Google logins are linked only if Google reports the email as verified.
+- Logins from other services are linked only if the service reports the email as verified.
 - If the existing account never verified its email, its password and sessions are removed
   first. Otherwise, an attacker could register someone else's email with a password, wait for
   the real owner to log in, and share the account.
 
 ### Not in v1
 
-Two-factor login, passkeys, other providers such as GitHub and Apple, teams, and detailed
+Two-factor login, passkeys, Apple, teams, and detailed
 permissions.
 
 ## Payments
 
-`oba/stripe` covers one-time payments and subscriptions. Customers pay on Stripe's hosted
-Checkout page and manage their subscription in Stripe's customer portal, so card details never
-reach the app. oba uses the official `stripe` gem and adds only what every app repeats.
+`oba/payments` covers one-time payments and subscriptions. Customers pay on the provider's hosted
+page and manage their subscription in its customer portal, so card details never reach the app.
+
+The rules below are in `oba/payments.rb`. A provider is a small adapter with seven methods: Stripe through the
+official `stripe` gem, and Polar with `net/http`. An app uses one provider at a time.
 
 - **Webhooks are required.** Access is granted from webhooks, not from the success page,
   because a customer can pay and never return to the site.
-- **Payment status is checked.** Both `checkout.session.completed` and
+- **Payment status is checked.** With Stripe, both `checkout.session.completed` and
   `checkout.session.async_payment_succeeded` are handled, because some payments confirm later.
 - **Every webhook signature is verified**, and old timestamps are rejected. The webhook route
   is `access :public`, because the signature is its authentication.
 - **Events can repeat or arrive out of order.** Processed event IDs are stored, and oba
-  fetches the current subscription from Stripe instead of trusting the event's copy.
+  fetches the current subscription from the provider instead of trusting the event's copy.
 - **Refunds, disputes and fraud warnings** are passed to a class the app must provide.
 - **Prices come from the server.** The browser sends a plan name, never a price.
 - **Plans protect routes** with `access plan: :pro`.
-- **Keys:** use a restricted API key, and a separate Stripe sandbox for development.
+- **Keys:** use a key that can do little, and a separate sandbox for development.
 
 | Table | Holds |
 |---|---|
-| `stripe_customers` | user and Stripe customer ID |
+| `payment_customers` | user, provider and the provider's customer ID |
 | `subscriptions` | plan, status and end of the current period |
-| `stripe_events` | IDs of processed events |
+| `payment_events` | IDs of processed events |
 
 Not in v1: payment forms inside the app, usage-based billing, Stripe Connect and automatic tax.
 
@@ -947,11 +953,11 @@ oba/
 │       ├── access.rb  inertia.rb  ssr.rb  seo.rb  types.rb  check.rb
 │       ├── middleware.rb  auth.rb  jobs.rb  mail.rb  debug.rb  test.rb
 │       ├── admin.rb  backup.rb  storage.rb  cache.rb  live.rb  locales/
-│       ├── stripe.rb  ai.rb  mcp.rb  oauth.rb  redis.rb  ws.rb      # optional
+│       ├── payments.rb  ai.rb  mcp.rb  oauth.rb  redis.rb  ws.rb      # optional
 │       └── cli/  views/      # commands, admin and debug pages
 │   └── ruby_lsp/oba/         # suggestions in editors: words.rb, place.rb and the plugin itself
 ├── client/                   # Vite plugin, SSR program and Svelte helpers
-├── templates/                # what `oba new` and `oba add` write: shared, web, api, stripe and ai
+├── templates/                # what `oba new` and `oba add` write: shared, web, api, payments, mcp and ai
 ├── docs/                     # how to use oba; a test runs the examples
 └── test/
 ```
@@ -993,7 +999,7 @@ refuses to start if one doesn't.
 **Stage 3: added when a real product needs it**
 
 - Admin, pagination, storage and backups. These come first.
-- Stripe, cache, live updates, AI, translations, Redis and WebSockets.
+- Payments, cache, live updates, AI, translations, Redis and WebSockets.
 
 A product with real users needs backups before launch. Until oba has them, use the hosting
 provider's backups and practice a restore.

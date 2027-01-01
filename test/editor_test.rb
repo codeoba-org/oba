@@ -93,7 +93,7 @@ class EditorTest < Minitest::Test
   def test_the_words_exist
     words = RubyLsp::Oba::Words
     on_class = { Page => %i[ROUTE SHOW LOAD PAGE], Action => %i[ROUTE INPUT RUN], JSON => %i[ROUTE INPUT SHOW RUN STATUS], Endpoint => %i[INPUT RUN],
-      LiveStream => %i[LISTEN], WebSocket => %i[LISTEN RECEIVE], Oba::MCP => %i[MCP], Stripe::Webhook => %i[STRIPE], Shared => %i[SHOW LOAD], Job => %i[JOB], AI::Tool => %i[TOOL INPUT] }
+      LiveStream => %i[LISTEN], WebSocket => %i[LISTEN RECEIVE], Oba::MCP => %i[MCP], Payments::Webhook => %i[PAYMENTS], Shared => %i[SHOW LOAD], Job => %i[JOB], AI::Tool => %i[TOOL INPUT] }
     in_code = { Page => %i[HELPERS VISITOR REQUEST REDIRECT], Action => %i[SENT REDIRECT], JSON => %i[SENT], Endpoint => %i[ENDPOINT SENT], WebSocket => %i[SOCKET],
       Shared => %i[HELPERS VISITOR], Job => %i[HELPERS], App => %i[APP], Admin => %i[ADMIN], Fields => %i[FIELDS], Oba::Test => %i[TEST] }
     on_class.each { |klass, lists| lists.flat_map { words.const_get(it).keys }.each { |word| assert klass.respond_to?(word, true), "#{klass}: #{word}" } }
@@ -104,6 +104,8 @@ class EditorTest < Minitest::Test
     words = RubyLsp::Oba::Words
     assert_empty Helpers.private_instance_methods(false) - words::HELPERS.keys
     assert_empty RouteFile::KINDS.keys.map(&:to_s) - words::SYMBOLS["kind"]
+    assert_empty (Auth::METHODS + Login::BUILT_IN.keys).map(&:to_s) - words::SYMBOLS["login"]
+    assert_empty Payments::BUILT_IN.keys.map(&:to_s) - words::SYMBOLS["payments"]
     assert_empty Access::SIMPLE.map(&:to_s) - words::SYMBOLS["access"]
     assert_empty Fields::OPTIONS.map(&:to_s) - words::OPTIONS.values_at(*words::FIELDS.keys).flatten
     assert_empty Show::TYPES.map(&:to_s) - words::TYPES

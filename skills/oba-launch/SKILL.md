@@ -1,6 +1,6 @@
 ---
 name: oba-launch
-description: Prepare an app made with oba (Ruby and Svelte) for production and put it online - Docker or a plain server, environment variables, the proxy, email, backups, search engines and Stripe's live mode. Use when asked to deploy, launch, publish or go online with an oba app, or when a deployed oba app doesn't start or behaves differently from development.
+description: Prepare an app made with oba (Ruby and Svelte) for production and put it online - Docker or a plain server, environment variables, the proxy, email, backups, search engines and live payments. Use when asked to deploy, launch, publish or go online with an oba app, or when a deployed oba app doesn't start or behaves differently from development.
 ---
 
 # Putting an oba app online
@@ -62,6 +62,7 @@ answers or cut long connections.
 
 - Run `oba backup`, then **restore it** into a new file or database and look at it. A restore never touches the current one.
 - Files from uploads are not in the backup.
+- With Polar, set `POLAR_SERVER=production`. It has separate products, a separate token and its own webhook, too.
 - Stripe has separate live products, a live restricted key and its own webhook. The list of events is in `payments.md`. Without the webhook, people pay and
   get nothing.
 

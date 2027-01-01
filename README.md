@@ -35,11 +35,11 @@ end
 
 ## What is in the box
 
-- Login with a password, an email link or Google
+- Login with a password, an email link, Google or GitHub
 - SQLite or Postgres with Active Record, migrations, background jobs and schedules
 - Forms with checked input, rate limits and safe defaults
 - Emails written in Svelte, file storage (disk, S3, R2), cache, translations
-- Live updates, WebSockets, Stripe payments, Claude and OpenAI, MCP servers
+- Live updates, WebSockets, payments with Stripe or Polar, Claude and OpenAI, MCP servers
 - An admin panel for websites and APIs, database backups, search engine tags and a sitemap
 - A debug page, test helpers and one command: `oba`
 
@@ -74,13 +74,13 @@ If you work with an AI agent, run `oba add skills` in your app. It teaches Claud
 | [Routes and access](docs/routes.md) | how folders become URLs, and who can open them |
 | [Pages](docs/pages.md) | what a page shows, layouts, shared data, links |
 | [Forms](docs/forms.md) | input, errors, several forms on one page, uploads |
-| [Login](docs/login.md) | users, sessions, Google, API tokens |
+| [Login](docs/login.md) | users, sessions, Google, GitHub, API tokens |
 | [Database](docs/database.md) | models, migrations, pagination, cache |
 | [Jobs and email](docs/jobs-and-email.md) | background work, schedules, email |
 | [Files](docs/files.md) | storing uploads on disk, S3 or R2 |
 | [API and webhooks](docs/api.md) | JSON for other programs, downloads |
 | [Live updates](docs/live.md) | server to browser, and WebSockets |
-| [Payments](docs/payments.md) | Stripe subscriptions and one-time payments |
+| [Payments](docs/payments.md) | subscriptions and one-time payments with Stripe or Polar |
 | [AI](docs/ai.md) | Claude and OpenAI, streaming, tools |
 | [MCP servers](docs/mcp.md) | tools for Claude Code, Cursor and others |
 | [Search engines](docs/seo.md) | titles, previews, sitemap, llms.txt |

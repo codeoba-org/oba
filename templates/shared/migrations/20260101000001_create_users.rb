@@ -6,7 +6,7 @@ create_table :users do |t|
   t.timestamps
 end
 
-# Logins from other services, such as Google.
+# Logins from other services, such as Google or GitHub.
 create_table :identities do |t|
   t.belongs_to :user, null: false, foreign_key: { on_delete: :cascade }
   t.string :provider, null: false

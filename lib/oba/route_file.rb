@@ -9,7 +9,7 @@ module Oba
       live: -> { LiveStream },
       socket: -> { WebSocket },
       mcp: -> { MCP },
-      stripe_webhook: -> { Stripe::Webhook }
+      payment_webhook: -> { Payments::Webhook }
     }.freeze
 
     class << self

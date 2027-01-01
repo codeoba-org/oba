@@ -15,13 +15,13 @@ In an oba app, `oba add skills` writes skills for AI agents, and the docs are in
 - [Routes and access](https://oba.codeoba.org/docs/routes/markdown): how folders become URLs, and who can open them
 - [Pages](https://oba.codeoba.org/docs/pages/markdown): what a page shows, layouts, shared data, links
 - [Forms](https://oba.codeoba.org/docs/forms/markdown): input, errors, several forms on one page, uploads
-- [Login](https://oba.codeoba.org/docs/login/markdown): users, sessions, Google, API tokens
+- [Login](https://oba.codeoba.org/docs/login/markdown): users, sessions, Google, GitHub, API tokens
 - [Database](https://oba.codeoba.org/docs/database/markdown): models, migrations, pagination, cache
 - [Jobs and email](https://oba.codeoba.org/docs/jobs-and-email/markdown): background work, schedules, email
 - [Files](https://oba.codeoba.org/docs/files/markdown): storing uploads on disk, S3 or R2
 - [API and webhooks](https://oba.codeoba.org/docs/api/markdown): JSON for other programs, downloads
 - [Live updates](https://oba.codeoba.org/docs/live/markdown): server to browser, and WebSockets
-- [Payments](https://oba.codeoba.org/docs/payments/markdown): Stripe subscriptions and one-time payments
+- [Payments](https://oba.codeoba.org/docs/payments/markdown): subscriptions and one-time payments with Stripe or Polar
 - [AI](https://oba.codeoba.org/docs/ai/markdown): Claude and OpenAI, streaming, tools
 - [MCP servers](https://oba.codeoba.org/docs/mcp/markdown): tools for Claude Code, Cursor and others
 - [Languages](https://oba.codeoba.org/docs/languages/markdown): translations in Ruby and Svelte
